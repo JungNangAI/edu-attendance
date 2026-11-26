@@ -672,7 +672,7 @@ begin
   if exists (select 1 from responses where session_id = s.id and rkey = k) then return jsonb_build_object('status', 'dup'); end if;
   anon := coalesce(e.config->'survey'->>'anon', 'true') <> 'false';
   for q in select * from jsonb_array_elements(coalesce(e.config->'survey'->'questions', '[]'::jsonb)) loop
-    n := n + 1; exit when n > 10;
+    n := n + 1; exit when n > 20;
     qid := left(coalesce(q->>'id', ''), 20); t := q->>'type'; v := p_answers->qid; opts := coalesce(q->'options', '[]'::jsonb);
     if qid = '' then continue; end if;
     if t = 'star' then

@@ -385,7 +385,7 @@
     touch('survey.questions');
   });
   $('qList').addEventListener('click', e => { const b = e.target.closest('[data-qdel]'); if (!b) return; state.config.survey.questions.splice(+b.dataset.qdel, 1); renderQs(); touch('survey.questions'); });
-  $('qAdd').onclick = () => { const qs = state.config.survey.questions; if (qs.length >= 10) { A.toast('문항은 10개까지예요', 'bad'); return; } qs.push({ id: newQid(), type: 'star', q: '', req: false }); renderQs(); touch('survey.questions'); $('qList').lastElementChild.querySelector('input').focus(); };
+  $('qAdd').onclick = () => { const qs = state.config.survey.questions; if (qs.length >= 20) { A.toast('문항은 20개까지예요', 'bad'); return; } qs.push({ id: newQid(), type: 'star', q: '', req: false }); renderQs(); touch('survey.questions'); $('qList').lastElementChild.querySelector('input').focus(); };
   $('qReset').onclick = async () => { if (await A.dialog({ title: '기본 문항으로', message: '지금 문항을 지우고 기본 문항 5개로 바꿀까요?', ok: '바꾸기' })) { state.config.survey.questions = A.DEFAULT_SURVEY.map(q => ({ ...q })); renderQs(); touch('survey.questions'); } };
   // 지난 행사 문항 불러오기: 이 브라우저에서 만든 행사 목록에서
   function fillQFrom() { $('qFrom').innerHTML = '<option value="">지난 행사 문항 불러오기…</option>' + A.myEvents().filter(x => x.id !== eventId).map(x => `<option value="${x.id}">${A.esc(x.title || '(이름 없음)')}</option>`).join(''); }
@@ -394,7 +394,7 @@
     try {
       const ev = await A.rpc('get_event', { p_id: id }); const qs = ev && ev.config && ev.config.survey && ev.config.survey.questions;
       if (!qs || !qs.length) { A.toast('그 행사에는 만족도 문항이 없어요', 'bad'); }
-      else { state.config.survey.questions = qs.slice(0, 10).map(q => ({ ...q })); renderQs(); touch('survey.questions'); A.toast(`문항 ${qs.length}개를 불러왔어요`, 'ok'); }
+      else { state.config.survey.questions = qs.slice(0, 20).map(q => ({ ...q })); renderQs(); touch('survey.questions'); A.toast(`문항 ${qs.length}개를 불러왔어요`, 'ok'); }
     } catch (er) { A.toast('불러오지 못했어요 (지워진 행사일 수 있어요)', 'bad'); }
     e.target.value = '';
   });
