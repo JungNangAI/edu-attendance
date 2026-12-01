@@ -741,6 +741,8 @@
     const qa = $('aQna'); if (qa) { qa.hidden = !(cfg.qna && cfg.qna.on) && mode !== 'qna'; qa.textContent = mode === 'qna' ? '출석 받기로 돌아가기' : '💬 질문 받기'; }
     const pl = $('aPoll'); if (pl) { pl.hidden = !(cfg.poll && cfg.poll.on) && mode !== 'poll'; pl.textContent = mode === 'poll' ? '출석 받기로 돌아가기' : '☁️ 질문 던지기'; }
     const lo = $('aLottery'); if (lo) lo.hidden = false;   // 뽑기는 언제나 쓸 수 있다
+    const ab = $('aAbsent'); if (ab) ab.textContent = isOutMode() ? '미퇴실자 · 퇴실 처리' : '미참석자';
+    const ad = $('aAdd'); if (ad) ad.textContent = isOutMode() ? '직접 퇴실 처리' : '직접 출석 처리';
     const gp = $('aGroups'); if (gp) gp.hidden = !(cfg.groups && cfg.groups.on);
   }
   // 새로 퇴실한 사람: 칸 불을 끄고 "수고하셨습니다" 배너
@@ -919,13 +921,14 @@
     $('abTabs').hidden = !showOut;
     $('abTabIn').textContent = `미입실 ${nIn}`; $('abTabOut').textContent = `미퇴실 ${nOut}`;
     $('abTabIn').classList.toggle('on', abTab === 'in'); $('abTabOut').classList.toggle('on', abTab === 'out');
-    const list = absentees(), groups = new Map();
+    const q = ($('abFind') && $('abFind').value || '').replace(/\s+/g, '');
+    const list = absentees().filter(p => !q || (p.name + (p.dept || '') + (p.rank || '')).replace(/\s+/g, '').includes(q)), groups = new Map();
     list.forEach(p => { const k = p.dept || '부서 없음'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
     $('abTitle').textContent = abTab === 'out' ? '퇴실 안 한 사람' : '미참석자';
     $('abN').textContent = abTab === 'out' ? `${list.length}명 / 입실 ${lastList.length}명` : `${list.length}명 / ${roster.length}명`;
     $('abList').innerHTML = list.length ? [...groups].map(([d, ps]) =>
       `<h4>${A.esc(d)} (${ps.length})</h4><ul>${ps.map(p => `<li><span>${A.esc(p.name)}${p.rank ? ' · ' + A.esc(p.rank) : ''}</span>${telOf(p) ? `<a href="tel:${A.esc(telOf(p))}">${A.esc(telOf(p))}</a>` : ''}<button type="button" class="ab-mark" data-mark="${p.no}">${abTab === 'out' ? '퇴실 처리' : '출석 처리'}</button></li>`).join('')}</ul>`).join('')
-      : `<div class="ab-none">${abTab === 'out' ? '입실한 사람 모두 퇴실했습니다' : '모두 출석했습니다'}</div>`;
+      : `<div class="ab-none">${q ? '찾는 사람이 없어요' : abTab === 'out' ? '입실한 사람 모두 퇴실했습니다' : '모두 출석했습니다'}</div>`;
   }
   function toggleAbsent(show) {
     const el = $('absent'); el.hidden = show === undefined ? !el.hidden : !show;
@@ -1207,6 +1210,11 @@
 
   // 담당자가 대신 처리: 명단에 없는 사람 넣기 / 미참석자 한 사람씩 출석(퇴실) 처리
   async function addPerson() {
+    if (isOutMode()) {   // 퇴실 받는 중: 입실한 사람 중에서 찾아 퇴실 처리
+      abTab = 'out'; toggleAbsent(true); const f = $('abFind'); if (f) { f.value = ''; f.focus(); }
+      A.toast('이름을 찾아 [퇴실 처리]를 눌러 주세요', 'ok');
+      return;
+    }
     const name = await A.dialog({ title: '직접 출석 처리', message: '명단에 없는 사람이나 휴대폰이 없는 사람을 담당자가 대신 출석 처리합니다.\n(명단에 있는 사람은 [미참석자]에서 처리할 수 있어요)\n\n이름을 써 주세요.', input: '', ok: '다음' });
     if (!name) return;
     const dept = await A.dialog({ title: `${name} 님의 부서(소속)`, input: '', ok: '출석 처리' });
@@ -1241,6 +1249,7 @@
     $('aXlsNow').onclick = exportNow; $('aXlsAll').onclick = exportAll;
     $('aAbsent').onclick = () => toggleAbsent(); $('abClose').onclick = () => toggleAbsent(false);
     $('abCopy').onclick = copyAbsent; $('abXls').onclick = exportAbsent;
+    $('abFind').oninput = () => renderAbsent();
     $('abTabIn').onclick = () => { abTab = 'in'; renderAbsent(); }; $('abTabOut').onclick = () => { abTab = 'out'; renderAbsent(); };
     $('aMode').onclick = toggleMode; modeBtn();
     $('aAdd').onclick = addPerson;

@@ -107,6 +107,8 @@ body.mode-out #chip{background:#c2621f;color:#fff}
 .gone{opacity:.38!important;filter:grayscale(.85) brightness(.8)!important;transition:opacity .8s,filter .8s}
 .absent .ab-tabs{display:flex;gap:6px;padding:10px 16px 0}
 .absent .ab-tabs[hidden]{display:none}
+.absent .ab-find{padding:10px 16px 0}
+.absent .ab-find input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid #cfd4de;border-radius:8px;padding:8px 10px;min-height:38px}
 .absent .ab-tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;border:1px solid #cfd4de;background:#fff;color:#2c3550;border-radius:8px;min-height:38px;cursor:pointer}
 .absent .ab-tabs button.on{background:#2c3550;color:#fff;border-color:#2c3550}
 .absent .ab-list li{display:flex;justify-content:space-between;gap:8px}
