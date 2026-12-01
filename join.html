@@ -517,6 +517,23 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
       return;
     }
     if (!A.ready) return full('준비 중입니다', '담당자에게 말씀해 주세요. (저장소 설정 없음)');
+    // 지난 회차에 열어 둔 창을 다시 보면(같은 QR 주소라 휴대폰이 새로 불러오지 않는 경우) 회차가 바뀌었는지 확인해 새로 연다
+    let lastCheck = Date.now();
+    const recheck = async (force) => {
+      if (!session || session.id === 'p' || (!force && Date.now() - lastCheck < 3000)) return;
+      lastCheck = Date.now();
+      try {
+        const ev2 = await A.rpc('get_event', { p_id: eventId });
+        if (ev2 && ev2.session && ev2.session.id !== session.id) {
+          const u = new URL(location.href); u.searchParams.set('s', String(ev2.session.id).slice(0, 8)); u.searchParams.delete('c');
+          location.replace(u.toString());
+        }
+      } catch (e) {}
+    };
+    addEventListener('pageshow', e => { if (e.persisted) recheck(true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheck(false); });
+    addEventListener('focus', () => recheck(false));
+    setInterval(() => { if (document.visibilityState === 'visible' && !$('result').hidden) recheck(false); }, 20000);   // '출석됐습니다' 화면을 띄워 둔 채면 20초마다
     if (!eventId) return full('주소가 올바르지 않습니다', '강의실 화면의 QR을 다시 찍어 주세요.');
     try {
       const ev = await A.rpc('get_event', { p_id: eventId });

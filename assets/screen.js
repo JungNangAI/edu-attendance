@@ -695,7 +695,9 @@
   let qrT = 0, qrCode = null;
   async function refreshQr() {
     clearTimeout(qrT);
-    const base = PREVIEW ? 'https://example.github.io/edu-attendance/join.html?e=preview' : A.links(eventId).join;
+    // 회차마다 QR 주소를 조금 다르게(&s=) 만든다: 주소가 같으면 휴대폰이 지난 회차에 열어 둔 '출석 완료' 창을 새로 불러오지 않고 그대로 보여 준다
+    const base = PREVIEW ? 'https://example.github.io/edu-attendance/join.html?e=preview'
+      : A.links(eventId).join + (sessionId ? '&s=' + String(sessionId).slice(0, 8) : '');
     const rot = !PREVIEW && !!(cfg.attend && cfg.attend.rotate_qr), timer = $('qrTimer');
     timer.hidden = !rot || !isAdmin;
     if (!rot) { qrCode = null; $('qr').innerHTML = A.qrSvg(base); $('qr').title = base; return; }
@@ -823,6 +825,7 @@
         const had = sessionId !== null;
         outSet = new Set(); leaveQ = [];
         mode = newMode; setSession(b.session); applyMode(newMode, newPoll);
+        qrCode = null; refreshQr();   // 새 회차 주소로 QR 다시 그리기
         if (had) { $('board').classList.remove('sweep'); void $('board').offsetWidth; $('board').classList.add('sweep'); }
         queue = []; running = false; displayed = []; msDone = 0; buildBoard(); setCount(0, false);
         applyList(nos, had);
