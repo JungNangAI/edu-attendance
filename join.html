@@ -518,14 +518,18 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
     }
     if (!A.ready) return full('준비 중입니다', '담당자에게 말씀해 주세요. (저장소 설정 없음)');
     // 지난 회차에 열어 둔 창을 다시 보면(같은 QR 주소라 휴대폰이 새로 불러오지 않는 경우) 회차가 바뀌었는지 확인해 새로 연다
-    let lastCheck = Date.now();
+    let lastCheck = Date.now(), loadedMode = null;
     const recheck = async (force) => {
       if (!session || session.id === 'p' || (!force && Date.now() - lastCheck < 3000)) return;
       lastCheck = Date.now();
       try {
         const ev2 = await A.rpc('get_event', { p_id: eventId });
-        if (ev2 && ev2.session && ev2.session.id !== session.id) {
+        const m2 = (ev2 && ev2.session && ev2.session.mode) || 'in', m1 = loadedMode || 'in';
+        // 회차가 바뀌었거나, 결과·안내 화면을 띄워 둔 동안 입실↔퇴실·만족도로 바뀌었으면 새로 연다(쓰던 답이 있는 화면은 그대로)
+        const idle = !$('result').hidden || !$('full').hidden;
+        if (ev2 && ev2.session && (ev2.session.id !== session.id || (idle && m2 !== m1))) {
           const u = new URL(location.href); u.searchParams.set('s', String(ev2.session.id).slice(0, 8)); u.searchParams.delete('c');
+          if (m2 !== 'in') u.searchParams.set('m', m2); else u.searchParams.delete('m');
           location.replace(u.toString());
         }
       } catch (e) {}
@@ -543,6 +547,7 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
       // 이 휴대폰이 이미 냈는지, (바뀌는 QR이면) 방금 찍은 QR이 맞는지 저장소에 묻는다. 저장소가 옛 버전이면 예전 방식으로
       try { enter = await A.rpc('join_enter', { p_id: eventId, p_device: DEVICE, p_code: A.query('c') }); } catch (e) { enter = null; legacy = true; }
       if (enter) { pass = enter.pass; if (enter.mode && session) { session.mode = enter.mode; apply(ev, assets); } }
+      loadedMode = (session && session.mode) || 'in';
       if (session && (session.mode === 'qna' || session.mode === 'poll')) {   // 담당자가 '질문 받기'·'질문 던지기'를 누른 동안
         $('title').textContent = session.mode === 'qna' ? '질문 받기' : '질문 던지기'; $('session').textContent = session.label;
         if (session.mode === 'qna') { if (!qnaOn()) return full('지금은 출석을 받지 않아요', '담당자에게 말씀해 주세요.'); startLive(); return showAsk(); }

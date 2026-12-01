@@ -697,7 +697,7 @@
     clearTimeout(qrT);
     // 회차마다 QR 주소를 조금 다르게(&s=) 만든다: 주소가 같으면 휴대폰이 지난 회차에 열어 둔 '출석 완료' 창을 새로 불러오지 않고 그대로 보여 준다
     const base = PREVIEW ? 'https://example.github.io/edu-attendance/join.html?e=preview'
-      : A.links(eventId).join + (sessionId ? '&s=' + String(sessionId).slice(0, 8) : '');
+      : A.links(eventId).join + (sessionId ? '&s=' + String(sessionId).slice(0, 8) : '') + (mode && mode !== 'in' ? '&m=' + mode : '');
     const rot = !PREVIEW && !!(cfg.attend && cfg.attend.rotate_qr), timer = $('qrTimer');
     timer.hidden = !rot || !isAdmin;
     if (!rot) { qrCode = null; $('qr').innerHTML = A.qrSvg(base); $('qr').title = base; return; }
@@ -718,8 +718,9 @@
   function setSession(s) { if (sessionId && sessionId !== s.id) { groupsNow = null; groupsDraft = null; winners = []; } sessionId = s.id; sessionLabel = s.label; $('session').textContent = s.label + modeSuffix(); }
   // 입실/퇴실 받기 화면 바꾸기
   function applyMode(m, pid) {
-    const wasTalk = isTalk();
+    const wasTalk = isTalk(), before = mode;
     mode = ['out', 'survey', 'qna', 'poll'].includes(m) ? m : 'in';
+    if (before !== mode && sessionId) { qrCode = null; refreshQr(); }   // 퇴실·만족도로 바뀌면 QR 주소도 바꿔 휴대폰이 새로 열게
     if (pid !== undefined) pollNow = pid;
     if (window.Talk) Talk.onMode(mode, pollNow);
     if (wasTalk && !isTalk()) setTimeout(buildBoard, 50);
@@ -879,6 +880,7 @@
     const n = [];
     if (a.via === 'admin') n.push('담당자 입실 처리');
     if (a.out_via === 'admin') n.push('담당자 퇴실 처리');
+    else if (a.dev && a.out_dev && a.dev !== a.out_dev) n.push('입실과 다른 휴대폰·앱으로 퇴실');
     if (a.dev && shared.get(a.dev) > 1) n.push(`같은 휴대폰 ${shared.get(a.dev)}명`);
     return n.join(', ');
   }

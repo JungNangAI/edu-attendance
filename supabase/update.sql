@@ -387,9 +387,8 @@ begin
   perform _touch(e.id);   -- 출석한 날도 쓴 날로 친다
   if s.mode = 'out' then
     -- 퇴실 받는 중
-    if onep and prev.at is not null and prev.device is not null and prev.device <> d then
-      return jsonb_build_object('status', 'error', 'code', 'phone', 'message', '입실할 때와 같은 휴대폰·같은 앱(브라우저)으로 QR을 찍어 주세요. 안 되면 담당자에게 말씀해 주세요');
-    end if;
+    -- 입실 때와 다른 휴대폰·앱(카카오톡으로 입실 → 카메라로 퇴실 등)이어도 막지 않고 받는다.
+    -- 엑셀 비고에 '입실과 다른 휴대폰·앱으로 퇴실'로 남고, 한 휴대폰으로 여러 사람 퇴실은 위에서 막는다
     if prev.out_at is not null then
       return p || jsonb_build_object('status', case when dupblock then 'dup' else 'ok' end, 'kind', 'out',
                                      'session', s.label, 'at', prev.out_at, 'in_at', prev.at);
