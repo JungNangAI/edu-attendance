@@ -53,6 +53,20 @@
 </style>
 </head>
 <body>
+<script>
+/* 다른 사이트(업무 게시판 등)의 칸 안에서 열리면 화면이 깨져요. 그럴 땐 새 창으로 여는 버튼만 보여 줘요. (옛 브라우저에서도 돌도록 쉬운 문법만 씀) */
+(function(){
+  var framed = false;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (!framed) return;
+  var u = 'https://jungnangai.github.io/edu-attendance/';
+  document.write('<div style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#2A1478;color:#fff;text-align:center;font-family:Malgun Gothic,sans-serif;padding:70px 20px">'
+    + '<div style="font-size:40px;font-weight:bold">모아<span style="color:#FFD43B">주임</span></div>'
+    + '<p style="font-size:18px;line-height:1.7;margin:18px 0 28px">이 칸 안에서는 화면이 제대로 보이지 않아요.<br>아래 버튼을 눌러 새 창에서 열어 주세요.</p>'
+    + '<a href="' + u + '" target="_blank" rel="noopener" style="display:inline-block;background:#FFD43B;color:#1C1240;font-size:22px;font-weight:bold;text-decoration:none;border-radius:40px;padding:14px 40px">▶ 새 창에서 모아주임 열기</a>'
+    + '<p style="font-size:15px;margin-top:22px;color:#D6CCF7">' + u + '</p></div>');
+})();
+</script>
 <section class="hero"><div class="dots" aria-hidden="true"></div><div class="wrap">
   <div>
     <img class="slogan" src="assets/defaults/jungnang_slogan_white.png" alt="나의 자랑 우리 중랑">
