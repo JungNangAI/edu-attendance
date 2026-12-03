@@ -19,6 +19,10 @@
 .hero p{max-width:560px;margin:0 0 24px;font-size:17px;color:rgba(255,255,255,.86)}
 .hero .btn{background:linear-gradient(180deg,#FFE066,#FFC928);color:#2A1660;font-size:17px;font-weight:800;padding:15px 26px;border-radius:14px;box-shadow:0 6px 0 #B98D0F,0 12px 26px rgba(20,8,60,.35)}
 .hero .btn:hover{transform:translateY(-1px)}
+.hero-btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn-video{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:16px;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:14px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.btn-video:hover{background:rgba(255,255,255,.24)}
+.btn-video small{font-size:12.5px;font-weight:600;opacity:.8}
 .hero .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B98D0F}
 .hero .cast{position:relative;width:min(40vw,400px);margin-bottom:-30px}
 .hero .cast .mascot{width:100%;animation:bob 4.5s ease-in-out infinite;filter:drop-shadow(0 14px 22px rgba(20,8,60,.35))}
@@ -73,7 +77,7 @@
     <div><span class="eyebrow">QR 하나로 출석부터 질문까지 · 교육·회의·행사</span></div>
     <h1>모아<em>주임</em></h1>
     <p>명단 엑셀만 올리면 강의실 화면에 QR이 뜨고, 참석자가 찍는 대로 이름이 하나씩 켜져요. 명단 없이 오는 대로, 이름 없이 QR만 찍게 받을 수도 있어요. 교육 중 질문 받기·워드클라우드·퀴즈, 조 편성과 뽑기, 출석부 엑셀과 결과보고서·수료증까지 한 번에.</p>
-    <a class="btn" href="admin.html">새 행사 만들기</a>
+    <div class="hero-btns"><a class="btn" href="admin.html">새 행사 만들기</a><a class="btn-video" href="https://www.youtube.com/watch?v=0_KcTcsy_fM&amp;list=PLPUwP0n7wRI8&amp;index=3" target="_blank" rel="noopener">▶ 설명 영상 보기 <small>4분 30초</small></a></div>
   </div>
   <div class="cast" aria-hidden="true"><span class="bubble">다 모여라~! 출석은 제가 받을게요</span><img class="mascot" src="assets/defaults/moajuim.png?v=20261203" alt=""></div>
 </div></section>
