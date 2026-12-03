@@ -489,20 +489,34 @@
   function linkCards(id, tk) {
     const L = A.links(id, tk), cf = state.config;
     const qr = A.qrCanvas(L.join, 360, 2).toDataURL('image/png');
-    const card = (cls, title, desc, url, extra = '') => `<div class="link-card ${cls}">${extra}<div style="min-width:0;flex:1"><h3>${title}</h3><p class="hint" style="margin:0">${desc}</p><div class="url">${A.esc(url)}</div>
-      <div class="row-btns" style="margin:0"><a class="btn ghost" href="${url}" target="_blank" rel="noopener">열기</a><button type="button" class="btn ghost" data-copy="${A.esc(url)}">복사</button></div></div></div>`;
+    const OWN = '<span class="who no">담당자 전용 · 남에게 주지 마세요</span>', PUB = '<span class="who ok">참석자용 · 공유해도 돼요</span>';
+    const card = (cls, title, desc, url, extra = '', own = '') => `<div class="link-card ${cls}">${extra}<div style="min-width:0;flex:1"><h3>${title}</h3>${own ? OWN : ''}<p class="hint" style="margin:0">${desc}</p><div class="url">${A.esc(url)}</div>
+      <div class="row-btns" style="margin:0"><a class="btn ghost" href="${url}" target="_blank" rel="noopener">열기</a><button type="button" class="btn ghost" data-copy="${A.esc(url)}">복사</button>${own ? `<button type="button" class="btn ghost oqr-btn ${own}" data-oqr="${own}">📱 내 휴대폰으로 열기 (QR)</button>` : ''}</div></div></div>`;
     const rot = !!(cf.attend && cf.attend.rotate_qr);
-    return card('', '① 강의실 화면 (담당자용)', '이 링크로 열어야 엑셀·새 회차·출석 취소 버튼이 보여요. 주소창의 열쇠 부분은 열면 자동으로 숨겨져요.', L.screenAdmin)
+    return card('', '① 강의실 화면 (담당자용)', '이 링크로 열어야 엑셀·새 회차·출석 취소 버튼이 보여요. 주소창의 열쇠 부분은 열면 자동으로 숨겨져요.', L.screenAdmin, '', 'screen')
       + (rot ? `<div class="link-card"><div style="min-width:0;flex:1"><h3>② 참석자 QR</h3><p class="hint" style="margin:0"><b>30초마다 바뀌는 QR</b>을 켠 행사예요. QR은 ①번 강의실 화면(담당자용)에만 나오고, A4 안내문이나 링크로는 출석할 수 없어요.</p></div></div>` : '')
-      + (rot ? '' : `<div class="link-card"><img class="qr" src="${qr}" alt="참석자 QR"><div style="min-width:0;flex:1"><h3>② 참석자 QR</h3><p class="hint" style="margin:0">강의실 화면에도 나오고, A4 안내문으로 뽑아 붙일 수도 있어요.</p><div class="url">${A.esc(L.join)}</div>
+      + (rot ? '' : `<div class="link-card"><img class="qr" src="${qr}" alt="참석자 QR"><div style="min-width:0;flex:1"><h3>② 참석자 QR</h3>${PUB}<p class="hint" style="margin:0">강의실 화면에도 나오고, A4 안내문으로 뽑아 붙일 수도 있어요.</p><div class="url">${A.esc(L.join)}</div>
         <div class="row-btns" style="margin:0"><button type="button" class="btn ghost" id="dlPoster">A4 QR 안내문</button><button type="button" class="btn ghost" id="dlQr">QR만</button><button type="button" class="btn ghost" data-copy="${A.esc(L.join)}">링크 복사</button></div></div></div>`)
       + (cf.cert.enabled ? card('', `③ ${cf.cert.title} 받기`, '보통은 출석 완료 화면의 버튼으로 들어가요. 따로 보낼 때 쓰세요.', L.cert) : '')
-      + card('key', '🔑 관리 링크 (설정 고치기)', '잃어버리면 설정을 고치거나 엑셀을 받을 수 없어요. 이 브라우저의 첫 화면에도 저장해 두었어요.', L.admin)
+      + card('key', '🔑 관리 링크 (설정 고치기)', '잃어버리면 설정을 고치거나 엑셀을 받을 수 없어요. 이 브라우저의 첫 화면에도 저장해 두었어요.', L.admin, '', 'key')
       + `<button type="button" class="btn ghost" id="dlLinks">링크 모음 파일(.txt) 내려받기</button>`;
+  }
+  // 담당자용 링크를 휴대폰으로 옮기는 QR: 참석자 QR과 헷갈리지 않게 색·띠·문구를 다르게 하고, 눌렀을 때만 잠깐 보여 준다
+  function ownerQr(kind, url) {
+    const m = kind === 'key'
+      ? { c: '#8A4B08', bg: '#FFF1CC', t: '🔑 관리 링크 (설정 고치기)', s: '설정 고치기·엑셀·행사 삭제까지 되는 열쇠예요' }
+      : { c: '#3A1A9E', bg: '#ECE5FF', t: '① 강의실 화면 (담당자용)', s: '엑셀·새 회차·출석 취소 버튼이 보이는 화면이에요' };
+    const q = window.qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    const svg = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="담당자용 QR 코드"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="${m.c}"/></svg>`;
+    return A.dialog({ title: '내 휴대폰으로 열기', ok: '닫기', cancel: null, timeout: 90000,
+      html: `<div class="oq" style="--c:${m.c};--bg:${m.bg}"><div class="oq-h">🔒 담당자 전용 · 출석용 QR이 아니에요</div>${svg}<div class="oq-t">${m.t}</div><div class="oq-s">${m.s}</div></div><p class="pq-warn">이 QR에는 관리 열쇠가 들어 있어요. 참석자가 찍으면 안 되니, 프로젝터에 띄운 화면이라면 잠깐 화면 연결을 끄고 찍으세요. 1분 30초 뒤 저절로 닫혀요.</p>` });
   }
   function wireLinks(root, id, tk) {
     const L = A.links(id, tk);
     root.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(b.dataset.copy));
+    root.querySelectorAll('[data-oqr]').forEach(b => b.onclick = () => ownerQr(b.dataset.oqr, b.dataset.oqr === 'key' ? L.admin : L.screenAdmin));
     const p = root.querySelector('#dlPoster'); if (p) p.onclick = async () => A.download(await poster(L.join), `${state.config.title}_QR안내문_A4.png`);
     const q = root.querySelector('#dlQr'); if (q) q.onclick = () => A.download(A.qrCanvas(L.join, 1000, 3).toDataURL('image/png'), `${state.config.title}_QR.png`);
     const t = root.querySelector('#dlLinks'); if (t) t.onclick = () => {

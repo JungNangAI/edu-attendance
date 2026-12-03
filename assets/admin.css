@@ -156,3 +156,15 @@ table.roster tr:hover td{background:#fffaf0}
 .roster-find{display:flex;align-items:center;gap:10px;margin:12px 0 6px}
 .roster-find input{flex:1;max-width:320px}
 .roster-find span{font-size:14px;color:var(--muted)}
+
+/* 링크 카드: 누구 것인지 표시 + 담당자용 QR */
+.link-card .who{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;margin:0 0 6px}
+.link-card .who.no{background:#FDE7E7;color:#B42318}
+.link-card .who.ok{background:#E3F6EA;color:#17713F}
+.oqr-btn.screen{border-color:#3A1A9E;color:#3A1A9E}
+.oqr-btn.key{border-color:#8A4B08;color:#8A4B08}
+.app-modal .oq{margin:6px auto 10px;width:min(280px,72vw);border:5px solid var(--c);border-radius:18px;background:var(--bg);overflow:hidden;text-align:center}
+.app-modal .oq-h{background:var(--c);color:#fff;font-weight:800;font-size:14px;padding:7px 8px}
+.app-modal .oq svg{display:block;width:calc(100% - 28px);height:auto;margin:12px auto 8px;background:#fff;border-radius:10px;padding:6px;box-sizing:border-box}
+.app-modal .oq-t{font-weight:800;font-size:16px;color:var(--c);padding:0 8px}
+.app-modal .oq-s{font-size:13px;color:#4a4458;padding:2px 10px 12px}
