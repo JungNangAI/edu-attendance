@@ -985,7 +985,7 @@
     let el = $('lot');
     if (!el) {
       el = document.createElement('div'); el.className = 'lot'; el.id = 'lot';
-      el.innerHTML = `<div class="lot-box"><img class="lot-cast" src="assets/defaults/geuljuim_attend.png" alt=""><h2>🎲 뽑기</h2>
+      el.innerHTML = `<div class="lot-box"><img class="lot-cast" src="assets/defaults/moajuim.png" alt=""><h2>🎲 뽑기</h2>
         <div class="lot-kinds" id="lotKinds">${Object.entries(PICK_KINDS).map(([k, v]) => `<button type="button" data-lk="${k}">${v[0]}</button>`).join('')}</div>
         <div class="lot-from" id="lotFrom"></div><p class="lot-pool" id="lotPool"></p>
         <div class="lot-reel"><span class="lot-dept" id="lotDept">&nbsp;</span><b class="lot-name" id="lotName">?</b><span class="lot-stamp" id="lotStamp">당첨</span></div>

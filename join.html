@@ -236,7 +236,7 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
   const surveyOn = () => !!(cfg && cfg.survey && cfg.survey.on && (cfg.survey.questions || []).length) && !legacy && !PREVIEW;
   function thanks(dup){
     $('result').className = 'panel result';
-    $('result').innerHTML = `<img class="mascot" src="assets/defaults/geuljuim_attend.png" alt=""><h2>${dup ? '이미 답하셨어요' : '소중한 의견 고맙습니다!'}</h2><p class="meta">${dup ? '이번 회차 만족도 조사는 한 번만 낼 수 있어요.' : '보내 주신 의견은 다음 교육을 더 좋게 만드는 데 써요.'}</p>`;
+    $('result').innerHTML = `<img class="mascot" src="assets/defaults/moajuim.png" alt=""><h2>${dup ? '이미 답하셨어요' : '소중한 의견 고맙습니다!'}</h2><p class="meta">${dup ? '이번 회차 만족도 조사는 한 번만 낼 수 있어요.' : '보내 주신 의견은 다음 교육을 더 좋게 만드는 데 써요.'}</p>`;
     $('result').insertAdjacentHTML('beforeend', talkLinks());
     show('result'); startLive(); if (!dup) A.confetti({ count: 60, colors: [cfg.screen.accent, '#ffd43b', '#51cf66'] });
   }
