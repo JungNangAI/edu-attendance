@@ -89,7 +89,7 @@
     }
     const sec1 = [`행 사 명 : 「${title}」${cfg.subtitle ? ' ' + cfg.subtitle : ''}`, `일    시 : ${when}`,
       `대    상 : ${anonEv ? '참석자(명단 없이 QR 출석)' : nR ? `명단 ${nR}명${extra ? ` (명단 밖 참석 ${extra}명)` : ''}` : '참석자(명단 없이 받기)'}`,
-      `주    관 : ${cfg.org || '○○○○'}`, '출석방식 : 「중랑출석부」 QR 출석(종이 출석부 없음)'];
+      `주    관 : ${cfg.org || '○○○○'}`, '출석방식 : 「모아줌」 QR 출석(종이 출석부 없음)'];
     // 운영 결과
     const sec2 = [];
     if (rows.length > 1) sec2.push(`출석 : 연인원 ${total}명(실인원 ${people}명)${avgPct != null ? `, 평균 출석률 ${avgPct}%` : ''}`);
@@ -153,7 +153,7 @@
       sections.push({ head: '교육 중 소통', items });
     }
     sections.push({ head: '향후 계획', items: ['운영 결과와 만족도 의견을 다음 교육·행사 기획에 반영 (○○)', '출석부·만족도·질문 기록 엑셀 보관(행사 기록은 사이트에서 자동 삭제)',
-      '※ 이 보고서 초안은 「중랑출석부」 기록으로 자동 작성하였으며, ○○ 부분은 담당자가 보완'] });
+      '※ 이 보고서 초안은 「모아줌」 기록으로 자동 작성하였으며, ○○ 부분은 담당자가 보완'] });
     const days = rows.length ? (rows.length === 1 ? fmtDay(rows[0].s.started_at) : `${fmtDay(rows[0].s.started_at)}~${fmtDay(rows[rows.length - 1].s.started_at, false)}`) : '';
     const resTxt = anonEv || !nR ? `${total}명 참석` : `출석률 ${rows.length > 1 ? avgPct : pct(rows[0] ? rows[0].ins.length : 0, nR)}%(${rows.length > 1 ? '연인원 ' : ''}${total}명)`;
     const summary = `「${title}」${josa(title, '을', '를')} ${days ? days + ' ' : ''}운영한 결과 ${resTxt}${star != null ? `, 만족도 ${star.toFixed(1)}점(5점 만점)` : ''}${qn.length ? `, 교육 중 질문 ${qn.length}건` : ''}으로 마무리하였기에 그 결과를 보고드림`;
