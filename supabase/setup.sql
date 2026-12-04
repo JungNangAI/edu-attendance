@@ -122,11 +122,19 @@ language sql immutable as $$
   select case when coalesce(c->>'keep_days', '') in ('30', '60', '90') then (c->>'keep_days')::int else 10 end;
 $$;
 create or replace function _purge() returns void
-language sql security definer set search_path = public, extensions as $$
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  -- 성과 기록표: 지우기 직전 행사와 최근에 쓴 행사의 숫자만 옮겨 적는다(명단·연락처는 옮기지 않음).
+  -- 기록이 실패해도 출석·삭제는 그대로 돌게 한다.
+  begin
+    perform _stat_snap(array(select id from events where expires_at < now()), true);
+    perform _stat_snap(array(select id from events where expires_at >= now() and last_used > now() - interval '3 hours'), false);
+  exception when others then null;
+  end;
   delete from events where expires_at < now();
   -- 연락처는 보관 기간과 상관없이 마지막으로 쓴 날부터 10일 뒤 먼저 지운다
   update events set phones = '{}'::jsonb where phones <> '{}'::jsonb and last_used < now() - interval '10 days';
-$$;
+end $$;
 -- 행사를 쓸 때마다(출석·새 회차·퇴실 받기 등) 삭제일을 뒤로 민다. '보관 연장'으로 늘린 날짜는 줄이지 않는다
 create or replace function _touch(p_id uuid) returns void
 language sql security definer set search_path = public, extensions as $$
@@ -762,6 +770,7 @@ create or replace function delete_event(p_id uuid, p_token text) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform _admin(p_id, p_token);
+  begin perform _stat_snap(array[p_id], true); exception when others then null; end;   -- 성과 기록표에 숫자만 남기고 지운다
   delete from events where id = p_id;
   return true;
 end $$;
@@ -1297,6 +1306,115 @@ begin
       execute format('grant execute on function %s to authenticated', f);
     end if;
   end loop;
+end $$;
+
+-- =====================================================================
+-- 성과 기록표 (2026. 12. 추가. 다시 실행해도 된다)
+--  행사가 지워져도(10일 뒤 자동 삭제·담당자 삭제) 숫자만 남긴다. 명단·이름·연락처는 남기지 않는다.
+--  확인: SQL Editor에서  select * from event_stats order by created_at desc;   /  select get_public_stats();
+-- =====================================================================
+create table if not exists event_stats (
+  event_id    uuid primary key,
+  title       text not null default '',          -- 행사 이름(담당자가 겹치는 행사를 가려낼 때만 씀. 공개 함수로는 내보내지 않음)
+  org         text not null default '',          -- 주관 부서
+  created_at  timestamptz not null,              -- 행사를 만든 때
+  last_used   timestamptz,                       -- 마지막으로 쓴 때
+  recorded_at timestamptz not null default now(),-- 이 줄을 마지막으로 고쳐 적은 때
+  deleted_at  timestamptz,                       -- 행사가 지워진 때(아직 있으면 비어 있음)
+  sessions    int not null default 0,            -- 회차 수
+  roster      int not null default 0,            -- 명단 인원
+  attend      int not null default 0,            -- 출석 기록 수(회차마다 따로 셈 = 연인원)
+  attend_out  int not null default 0,            -- 그중 퇴실까지 한 수
+  people      int not null default 0,            -- 한 번이라도 출석한 사람 수
+  walkins     int not null default 0,            -- 명단 밖에서 직접 쓰고 온 사람 수
+  admin_marks int not null default 0,            -- 담당자가 대신 출석 처리한 수
+  anon        boolean not null default false,    -- 이름 없이 받기
+  survey      int not null default 0,            -- 만족도 응답 수
+  questions   int not null default 0,            -- 받은 질문 수
+  polls       int not null default 0,            -- 던진 질문(워드클라우드·투표·한 줄 답) 수
+  quiz        int not null default 0,            -- 그중 정답이 있는 퀴즈 수
+  groups      int not null default 0,            -- 조 편성한 회차 수
+  cert        boolean not null default false     -- 위촉장·수료증 켬
+);
+alter table event_stats enable row level security;
+revoke all on event_stats from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'revoke all on event_stats from anon'; end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'revoke all on event_stats from authenticated'; end if;
+end $$;
+insert into app_settings(key, value) values ('stats_since', to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD'))
+  on conflict (key) do nothing;
+
+create or replace function _stat_snap(p_ids uuid[], p_gone boolean default false) returns void
+language sql security definer set search_path = public, extensions as $$
+  insert into event_stats as s (event_id, title, org, created_at, last_used, recorded_at, deleted_at, sessions, roster, attend, attend_out,
+                                people, walkins, admin_marks, anon, survey, questions, polls, quiz, groups, cert)
+  select e.id,
+         left(coalesce(e.config->>'title', ''), 200), left(coalesce(e.config->>'org', ''), 100),
+         e.created_at, e.last_used, now(), case when p_gone then now() end,
+         (select count(*) from sessions x where x.event_id = e.id),
+         case when jsonb_typeof(e.roster) = 'array' then jsonb_array_length(e.roster) else 0 end,
+         (select count(*) from attendance a where a.event_id = e.id),
+         (select count(*) from attendance a where a.event_id = e.id and a.out_at is not null),
+         (select count(distinct a.person_no) from attendance a where a.event_id = e.id),
+         (select count(*) from extras x where x.event_id = e.id),
+         (select count(*) from attendance a where a.event_id = e.id and (a.via = 'admin' or a.out_via = 'admin')),
+         coalesce(e.config->'attend'->>'anon', '') = 'true',
+         (select count(*) from responses r where r.event_id = e.id),
+         (select count(*) from questions q where q.event_id = e.id),
+         (select count(*) from polls p where p.event_id = e.id),
+         (select count(*) from polls p where p.event_id = e.id and p.answer is not null),
+         (select count(*) from sessions x where x.event_id = e.id and x.groups is not null),
+         coalesce(e.config->'cert'->>'enabled', '') = 'true'
+  from events e
+  where e.id = any(p_ids)
+  on conflict (event_id) do update set
+    title = excluded.title, org = excluded.org, last_used = excluded.last_used, recorded_at = excluded.recorded_at,
+    deleted_at = coalesce(excluded.deleted_at, s.deleted_at),
+    -- 숫자는 줄어들지 않게(지우기 직전에 일부가 먼저 지워져도 최댓값을 남김)
+    sessions = greatest(s.sessions, excluded.sessions), roster = greatest(s.roster, excluded.roster),
+    attend = greatest(s.attend, excluded.attend), attend_out = greatest(s.attend_out, excluded.attend_out),
+    people = greatest(s.people, excluded.people), walkins = greatest(s.walkins, excluded.walkins),
+    admin_marks = greatest(s.admin_marks, excluded.admin_marks), anon = excluded.anon,
+    survey = greatest(s.survey, excluded.survey), questions = greatest(s.questions, excluded.questions),
+    polls = greatest(s.polls, excluded.polls), quiz = greatest(s.quiz, excluded.quiz),
+    groups = greatest(s.groups, excluded.groups), cert = excluded.cert;
+$$;
+
+-- 공개용 합계(랜딩페이지에서 부름). 행사 이름·부서 이름·명단은 내보내지 않는다.
+-- '실제 운영'은 한 번이라도 출석한 사람이 5명 이상인 행사(시험으로 만든 행사를 뺌).
+create or replace function get_public_stats() returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  with r as (select * from event_stats where people >= 5),
+       m as (select to_char(created_at at time zone 'Asia/Seoul', 'YYYY-MM') ym, count(*) n, sum(attend) p from r group by 1)
+  select jsonb_build_object(
+    'since',    (select value from app_settings where key = 'stats_since'),
+    'updated',  (select max(recorded_at) from event_stats),
+    'events',   (select count(*) from r),
+    'attend',   (select coalesce(sum(attend), 0) from r),
+    'people',   (select coalesce(sum(people), 0) from r),
+    'sessions', (select coalesce(sum(sessions), 0) from r),
+    'orgs',     (select count(distinct nullif(org, '')) from r),
+    'monthly',  coalesce((select jsonb_object_agg(ym, jsonb_build_object('events', n, 'attend', p) order by ym) from m), '{}'::jsonb),
+    'features', jsonb_build_object(
+       'checkout',  (select count(*) from r where attend_out > 0),
+       'walkin',    (select count(*) from r where walkins > 0),
+       'anon',      (select count(*) from r where anon),
+       'survey',    (select count(*) from r where survey > 0),
+       'questions', (select count(*) from r where questions > 0),
+       'polls',     (select count(*) from r where polls > 0),
+       'quiz',      (select count(*) from r where quiz > 0),
+       'groups',    (select count(*) from r where groups > 0),
+       'cert',      (select count(*) from r where cert)),
+    'all_events', (select count(*) from event_stats)
+  );
+$$;
+
+-- 지금 있는 행사는 바로 옮겨 적는다(지난 행사는 이미 지워져 되살릴 수 없음)
+select _stat_snap(array(select id from events), false);
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'grant execute on function get_public_stats() to anon'; end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_public_stats() to authenticated'; end if;
 end $$;
 
 -- 새로 만든 함수를 바로 쓸 수 있게 API에 알린다
