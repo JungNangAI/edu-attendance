@@ -1336,6 +1336,7 @@ create table if not exists event_stats (
   groups      int not null default 0,            -- 조 편성한 회차 수
   cert        boolean not null default false     -- 위촉장·수료증 켬
 );
+alter table event_stats add column if not exists source text not null default 'auto';   -- auto 자동 집계 / manual 담당자가 직접 넣은 지난 행사
 alter table event_stats enable row level security;
 revoke all on event_stats from public;
 do $$ begin
@@ -1444,7 +1445,7 @@ language sql stable security definer set search_path = public, extensions as $$
       'title', title, 'org', org, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
       'sessions', sessions, 'roster', roster, 'attend', attend, 'out', attend_out, 'people', people, 'walkins', walkins,
       'anon', anon, 'survey', survey, 'questions', questions, 'polls', polls, 'quiz', quiz,
-      'groups', groups, 'cert', cert, 'real', people >= 5) order by created_at desc), '[]'::jsonb)
+      'groups', groups, 'cert', cert, 'real', people >= 5, 'manual', source = 'manual') order by created_at desc), '[]'::jsonb)
   from event_stats;
 $$;
 do $$ begin
