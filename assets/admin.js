@@ -12,7 +12,24 @@
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
   const getK = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
   const setK = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach(k => { if (!isObj(a[k])) a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
+  // '기획예산과 중랑AI혁신팀'처럼 한 칸에 쓴 것을 부서·팀으로 나눈다
+  function splitOrg(c) {
+    if (!c || String(c.team || '').trim()) return false;
+    const m = String(c.org || '').trim().match(/^(\S+?(?:과|담당관|실|국|단|소|센터|동))\s+(\S.*)$/);
+    if (!m) return false;
+    c.org = m[1]; c.team = m[2]; return true;
+  }
+  // 주관 부서 고르기 목록: 지금까지 성과 기록표에 쌓인 부서 이름
+  (async () => {
+    try {
+      const rows = await A.rpc('get_public_events', {});
+      const set = [...new Set((rows || []).map(r => String(r.org || '').trim()).filter(x => x && !/팀$/.test(x) && x.length > 1))].sort();
+      $('orgList').innerHTML = set.map(x => `<option value="${A.esc(x)}">`).join('');
+    } catch (e) {}
+  })();
+  $('org').addEventListener('change', () => { if (splitOrg(state.config)) { $('org').value = state.config.org; $('team').value = state.config.team; touch('org'); } });
   function bindAll() {
+    splitOrg(state.config);
     $$('[data-k]').forEach(el => {
       const v = getK(state.config, el.dataset.k);
       if (el.type === 'checkbox') el.checked = !!v;
@@ -472,7 +489,7 @@
     x.fillStyle = bg; x.fillRect(0, 0, W, 360);
     x.fillStyle = ac; x.fillRect(0, 360, W, 12);
     x.fillStyle = ink; x.textAlign = 'center';
-    x.font = `600 40px ${FB}`; x.fillText(cf.subtitle || cf.org || '', W / 2, 140);
+    x.font = `600 40px ${FB}`; x.fillText(cf.subtitle || A.orgLabel(cf) || '', W / 2, 140);
     let fs = 84; x.font = `800 ${fs}px ${FB}`; while (x.measureText(cf.title).width > W - 160 && fs > 40) { fs -= 4; x.font = `800 ${fs}px ${FB}`; }
     x.fillText(cf.title, W / 2, 250);
     if (state.assets.logo) { try { const l = await A.loadImage(state.assets.logo); const h = 70, w = Math.min(320, h * l.naturalWidth / l.naturalHeight); x.drawImage(l, W - 60 - w, 30, w, w * l.naturalHeight / l.naturalWidth); } catch (e) {} }
@@ -483,7 +500,7 @@
     x.fillStyle = '#1b2133';
     x.font = `500 38px ${FB}`; x.globalAlpha = .8;
     x.fillText(state.roster.length ? '휴대폰 카메라로 찍고 → 내 이름을 고르고 → 제출' : '휴대폰 카메라로 찍고 → 부서·이름을 쓰고 → 제출', W / 2, 1490);
-    x.globalAlpha = .6; x.font = `500 30px ${FB}`; x.fillText(cf.org || '', W / 2, 1650);
+    x.globalAlpha = .6; x.font = `500 30px ${FB}`; x.fillText(A.orgLabel(cf) || '', W / 2, 1650);
     return c.toDataURL('image/png');
   }
   function linkCards(id, tk) {

@@ -35,7 +35,8 @@
       <h2>1. 기본 정보</h2>
       <div class="field"><label class="f" for="title">행사(교육) 이름 <em>필수</em></label><input type="text" id="title" data-k="title" maxlength="40" placeholder="예: AI파트너스 목요클래스"></div>
       <div class="field"><label class="f" for="subtitle">부제</label><input type="text" id="subtitle" data-k="subtitle" maxlength="50" placeholder="예: 중랑형 FDE 아파트 1기"></div>
-      <div class="field"><label class="f" for="org">주관 부서</label><input type="text" id="org" data-k="org" maxlength="40" placeholder="예: 중랑AI혁신팀"></div>
+      <div class="field"><label class="f" for="org">주관 부서</label><input type="text" id="org" data-k="org" maxlength="30" list="orgList" placeholder="예: 기획예산과" autocomplete="off"><datalist id="orgList"></datalist><p class="hint">과·담당관 이름까지만 써 주세요. 팀 이름은 아래 칸에 따로 써요. 같은 부서는 같은 이름으로 모여 성과 기록표에 집계돼요.</p></div>
+      <div class="field"><label class="f" for="team">주관 팀</label><input type="text" id="team" data-k="team" maxlength="30" placeholder="예: 중랑AI혁신팀" autocomplete="off"></div>
       <div class="field" id="firstSessionBox"><label class="f" for="fs">첫 회차 이름</label><input type="text" id="fs" data-k="first_session" maxlength="40"><p class="hint">강의실 화면의 [새 회차 시작]으로 다음 회차를 엽니다. 회차마다 출석이 따로 쌓여요.</p></div>
       <label class="check"><input type="checkbox" data-k="block_duplicate"> 한 회차에 한 사람 한 번만 출석 (중복 막기)</label>
       <label class="check"><input type="checkbox" data-k="attend.one_phone"> 한 휴대폰은 한 사람만 (여러 번 내기·대리 출석 막기)</label>
@@ -278,8 +279,8 @@
 <script src="config.js"></script>
 <script src="assets/qrcode.js?v=20261115"></script>
 <script src="assets/xlsx.full.min.js?v=20261115"></script>
-<script src="assets/common.js?v=20261206v"></script>
+<script src="assets/common.js?v=20261206t"></script>
 <script src="assets/cert.js?v=20261206a"></script>
-<script src="assets/admin.js?v=20261203a"></script>
+<script src="assets/admin.js?v=20261206t"></script>
 </body>
 </html>

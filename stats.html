@@ -132,7 +132,7 @@ body{background:#f7f4ff}
 <footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a></footer>
 
 <script src="config.js"></script>
-<script src="assets/common.js?v=20261206v"></script>
+<script src="assets/common.js?v=20261206t"></script>
 <script>
 (function(){
   const A = window.App, $ = id => document.getElementById(id);
@@ -197,17 +197,17 @@ body{background:#f7f4ff}
   const tags = r => FEAT.filter(([k]) => k === 'checkout' ? r.out > 0 : k === 'walkin' ? r.walkins > 0 : k === 'anon' ? r.anon : k === 'cert' ? r.cert : r[k] > 0).map(([, t]) => `<span class="tag">${t}</span>`).join('');
   function shown() {
     const q = $('find').value.trim().toLowerCase(), t = $('showTest').checked;
-    return rows.filter(r => (t || r.real) && (!q || (r.title + ' ' + r.org).toLowerCase().includes(q)));
+    return rows.filter(r => (t || r.real) && (!q || (r.title + ' ' + r.org + ' ' + (r.team || '')).toLowerCase().includes(q)));
   }
   function renderDetail() {
     const list = shown(), real = rows.filter(r => r.real).length;
     $('dCount').textContent = `운영 행사 ${real}건${rows.length > real ? ` · 시험 ${rows.length - real}건` : ''}${list.length !== (($('showTest').checked) ? rows.length : real) ? ` · 찾은 행사 ${list.length}건` : ''}`;
     $('detail').innerHTML = list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>만든 날</th><th>행사</th><th>주관 부서</th><th>회차</th><th>명단</th><th>출석 인원</th><th>연인원</th><th>쓴 기능</th><th>상태</th></tr></thead><tbody>` +
-      list.map(r => `<tr class="${r.real ? '' : 'test'}"><td class="n">${ymd(r.created)}</td><td>${A.esc(r.title || '(이름 없음)')}${r.manual ? ' <span class="tag g">수기 입력</span>' : ''}</td><td>${A.esc(r.org || '')}</td><td class="n">${r.sessions}</td><td class="n">${r.anon ? '–' : fmt(r.roster)}</td><td class="n"><b>${fmt(r.people)}</b></td><td class="n">${fmt(r.attend)}</td><td>${tags(r)}</td><td>${r.manual ? '<span class="tag g">지난 행사</span>' : r.deleted ? `<span class="tag g">${ymd(r.deleted)} 정리됨</span>` : '<span class="tag">진행 중</span>'}</td></tr>`).join('') +
+      list.map(r => `<tr class="${r.real ? '' : 'test'}"><td class="n">${ymd(r.created)}</td><td>${A.esc(r.title || '(이름 없음)')}${r.manual ? ' <span class="tag g">수기 입력</span>' : ''}</td><td>${A.esc(r.org || '')}${r.team ? `<br><small style="color:#5d6377">${A.esc(r.team)}</small>` : ''}</td><td class="n">${r.sessions}</td><td class="n">${r.anon ? '–' : fmt(r.roster)}</td><td class="n"><b>${fmt(r.people)}</b></td><td class="n">${fmt(r.attend)}</td><td>${tags(r)}</td><td>${r.manual ? '<span class="tag g">지난 행사</span>' : r.deleted ? `<span class="tag g">${ymd(r.deleted)} 정리됨</span>` : '<span class="tag">진행 중</span>'}</td></tr>`).join('') +
       '</tbody></table></div>' : '<div class="empty">아직 기록이 없어요.</div>';
     // 부서별
     const m = new Map();
-    rows.filter(r => r.real).forEach(r => { const k = r.org || '(부서 없음)'; const v = m.get(k) || { n: 0, p: 0 }; v.n++; v.p += r.attend; m.set(k, v); });
+    rows.filter(r => r.real).forEach(r => { const k = r.org || r.team || '(부서 없음)'; const v = m.get(k) || { n: 0, p: 0 }; v.n++; v.p += r.attend; m.set(k, v); });
     const arr = [...m.entries()].sort((a, b) => b[1].p - a[1].p), mx = Math.max(1, ...arr.map(([, v]) => v.p));
     $('byOrg').innerHTML = arr.length ? '<div class="feat">' + arr.map(([k, v]) => `<div class="ft" style="grid-template-columns:150px 1fr 120px"><span class="t">${A.esc(k)}</span><span class="tr"><i style="width:${v.p / mx * 100}%"></i></span><span class="n">${v.n}건 · ${fmt(v.p)}명</span></div>`).join('') + '</div>' : '<div class="empty">아직 기록이 없어요.</div>';
   }
@@ -230,9 +230,9 @@ body{background:#f7f4ff}
     renderDetail(); renderSave();
   }
   function csv() {
-    const H = ['만든 날', '마지막 사용', '정리된 날', '행사', '주관 부서', '회차', '명단 인원', '출석 인원', '출석 연인원', '퇴실', '명단 밖', '만족도 응답', '받은 질문', '던진 질문', '퀴즈', '조 편성', '위촉장·수료증', '이름 없이', '운영 집계 포함', '집계 방법'];
+    const H = ['만든 날', '마지막 사용', '정리된 날', '행사', '주관 부서', '주관 팀', '회차', '명단 인원', '출석 인원', '출석 연인원', '퇴실', '명단 밖', '만족도 응답', '받은 질문', '던진 질문', '퀴즈', '조 편성', '위촉장·수료증', '이름 없이', '운영 집계 포함', '집계 방법'];
     const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [H.join(',')].concat(shown().map(r => [ymd(r.created), ymd(r.last_used), ymd(r.deleted), r.title, r.org, r.sessions, r.roster, r.people, r.attend, r.out, r.walkins, r.survey, r.questions, r.polls, r.quiz, r.groups, r.cert ? 'O' : '', r.anon ? 'O' : '', r.real ? 'O' : '', r.manual ? '수기' : '자동'].map(q).join(',')));
+    const lines = [H.join(',')].concat(shown().map(r => [ymd(r.created), ymd(r.last_used), ymd(r.deleted), r.title, r.org, r.team || '', r.sessions, r.roster, r.people, r.attend, r.out, r.walkins, r.survey, r.questions, r.polls, r.quiz, r.groups, r.cert ? 'O' : '', r.anon ? 'O' : '', r.real ? 'O' : '', r.manual ? '수기' : '자동'].map(q).join(',')));
     const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `모아주임_성과기록_${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}.csv`; document.body.appendChild(a); a.click(); a.remove();

@@ -676,9 +676,9 @@
     $('tag1').textContent = t.tag1 || ''; $('tag2').textContent = t.tag2 || '';
     $('qrHint').textContent = qrHint();
     $('unit').textContent = t.unit || '명 출석';
-    $('foot').textContent = (t.foot || '') + (cfg.org ? '   ·   ' + cfg.org : '');
+    $('foot').textContent = (t.foot || '') + (A.orgLabel(cfg) ? '   ·   ' + A.orgLabel(cfg) : '');
     const logoSrc = assets.logo || (theme === 'card' ? (A.contrast('#ffffff', cfg.screen.accent) >= 3 ? 'assets/defaults/jungnang_slogan_white.png' : 'assets/defaults/jungnang_slogan.png') : '');
-    $('logo').innerHTML = logoSrc ? `<img src="${logoSrc}" alt="${A.esc(cfg.org || '나의 자랑 우리 중랑')}">` : '';
+    $('logo').innerHTML = logoSrc ? `<img src="${logoSrc}" alt="${A.esc(A.orgLabel(cfg) || '나의 자랑 우리 중랑')}">` : '';
     const bg = $('bgimg');
     bg.className = 'bgimg ' + (assets.bg && cfg.screen.bg_image !== 'off' ? (cfg.screen.bg_image === 'full' ? 'full' : 'soft') : '');
     bg.style.backgroundImage = assets.bg && cfg.screen.bg_image !== 'off' ? `url("${assets.bg}")` : '';

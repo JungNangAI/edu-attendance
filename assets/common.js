@@ -5,7 +5,7 @@
 
   /* ---------- 기본 설정 ---------- */
   const DEFAULT_CONFIG = {
-    title: '', subtitle: '', org: '', first_session: '1회차', block_duplicate: true, keep_days: '10',
+    title: '', subtitle: '', org: '', team: '', first_session: '1회차', block_duplicate: true, keep_days: '10',
     // 이수 기준(전체 회차 중 출석 비율)·지각 기준 시각, 만족도 조사, 경품 추첨 — 모두 기본은 꺼짐
     pass: { on: false, min_pct: '80', late: '' },
     survey: { on: false, anon: true, questions: [] },
@@ -343,6 +343,7 @@
 
   window.App = {
     CFG, ready: !!(CFG.supabaseUrl && CFG.supabaseKey), DEFAULT_CONFIG, DEFAULT_SURVEY, THEMES, PALETTES, withDefaults, merge, keyPhrases, similar,
+    orgLabel: c => [c && c.org, c && c.team].map(x => String(x || '').trim()).filter(Boolean).filter((x, i, a) => !(i && a[0].includes(x))).join(' '),
     rpc, RpcError, noFn, query, hashParam, links, siteBase, takeToken, deviceId, myEvents, rememberEvent, forgetEvent,
     esc, josa, hhmm, ymd, shortDate, applyColors, contrast, mix, lum,
     loadImage, shrinkImage, fetchAsDataUrl, loadAssets, qrCanvas, qrSvg, download, toast, dialog, choose, phoneOpen, confetti

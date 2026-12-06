@@ -66,7 +66,7 @@
   <div class="card full" id="full" hidden></div>
 </div></div>
 <script src="config.js"></script>
-<script src="assets/common.js?v=20261206v"></script>
+<script src="assets/common.js?v=20261206t"></script>
 <script src="assets/cert.js?v=20261206a"></script>
 <script>
 (function(){
@@ -133,7 +133,7 @@
       cert.fields = (cert.fields || []).filter(f => f && f.label);
       A.applyColors(document.documentElement, '#f4f6fa', cfg.screen.accent);
       document.title = `${cert.title} 받기 · ${cfg.title}`;
-      $('eyebrow').textContent = [cfg.org, cfg.title].filter(Boolean).join(' · ');
+      $('eyebrow').textContent = [A.orgLabel(cfg), cfg.title].filter(Boolean).join(' · ');
       $('h1').textContent = `${cert.title} 받기`;
       $('lead').textContent = `정보를 확인하고 받기를 누르면 내 이름이 들어간 ${cert.title} 이미지가 나옵니다.`;
       $('go').textContent = `${cert.title} 받기`;

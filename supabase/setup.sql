@@ -1336,6 +1336,8 @@ create table if not exists event_stats (
   groups      int not null default 0,            -- 조 편성한 회차 수
   cert        boolean not null default false     -- 위촉장·수료증 켬
 );
+alter table event_stats add column if not exists source text not null default 'auto';
+alter table event_stats add column if not exists team text not null default '';
 alter table event_stats add column if not exists source text not null default 'auto';   -- auto 자동 집계 / manual 담당자가 직접 넣은 지난 행사
 alter table event_stats enable row level security;
 revoke all on event_stats from public;
@@ -1428,7 +1430,7 @@ begin
     raise exception '성과 열쇠가 맞지 않아요';
   end if;
   return coalesce((select jsonb_agg(jsonb_build_object(
-      'title', title, 'org', org, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
+      'title', title, 'org', org, 'team', team, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
       'sessions', sessions, 'roster', roster, 'attend', attend, 'out', attend_out, 'people', people, 'walkins', walkins,
       'admin', admin_marks, 'anon', anon, 'survey', survey, 'questions', questions, 'polls', polls, 'quiz', quiz,
       'groups', groups, 'cert', cert, 'real', people >= 5) order by created_at desc) from event_stats), '[]'::jsonb);
@@ -1442,7 +1444,7 @@ end $$;
 create or replace function get_public_events() returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(jsonb_build_object(
-      'title', title, 'org', org, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
+      'title', title, 'org', org, 'team', team, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
       'sessions', sessions, 'roster', roster, 'attend', attend, 'out', attend_out, 'people', people, 'walkins', walkins,
       'anon', anon, 'survey', survey, 'questions', questions, 'polls', polls, 'quiz', quiz,
       'groups', groups, 'cert', cert, 'real', people >= 5, 'manual', source = 'manual') order by created_at desc), '[]'::jsonb)
@@ -1497,6 +1499,69 @@ do $$ begin
     execute 'grant execute on function get_site_visits() to authenticated';
   end if;
 end $$;
+
+-- ── 주관 부서·주관 팀 나누기 (성과 기록표에서 부서 이름을 통일) ─────────
+alter table event_stats add column if not exists team text not null default '';
+
+-- '기획예산과 중랑AI혁신팀'처럼 한 칸에 쓴 것을 부서·팀으로 나눈다
+create or replace function _split_org(p_org text, p_team text default '') returns text[]
+language plpgsql immutable as $$
+declare o text := btrim(coalesce(p_org, '')); t text := btrim(coalesce(p_team, '')); m text[];
+begin
+  if t <> '' then return array[o, t]; end if;
+  m := regexp_match(o, '^(\S+?(과|담당관|실|국|단|소|센터|동))\s+(\S.*)$');
+  if m is not null then return array[m[1], m[3]]; end if;
+  if o ~ '팀$' then return array['', o]; end if;
+  return array[o, ''];
+end $$;
+
+-- 이미 쌓인 기록 정리: 나누고, 팀 이름만 있는 것은 같은 팀의 부서를 찾아 채운다
+update event_stats set org = (_split_org(org))[1], team = (_split_org(org))[2] where team = '' and org <> '';
+update event_stats s set org = x.org
+  from (select distinct on (team) team, org from event_stats where org <> '' and team <> '' order by team, recorded_at desc) x
+  where s.org = '' and s.team <> '' and s.team = x.team;
+
+create or replace function _stat_snap(p_ids uuid[], p_gone boolean default false) returns void
+language sql security definer set search_path = public, extensions as $$
+  insert into event_stats as s (event_id, title, org, team, created_at, last_used, recorded_at, deleted_at, sessions, roster, attend, attend_out,
+                                people, walkins, admin_marks, anon, survey, questions, polls, quiz, groups, cert)
+  select e.id,
+         left(coalesce(e.config->>'title', ''), 200),
+         left((_split_org(e.config->>'org', e.config->>'team'))[1], 100),
+         left((_split_org(e.config->>'org', e.config->>'team'))[2], 100),
+         e.created_at, e.last_used, now(), case when p_gone then now() end,
+         (select count(*) from sessions x where x.event_id = e.id),
+         case when jsonb_typeof(e.roster) = 'array' then jsonb_array_length(e.roster) else 0 end,
+         (select count(*) from attendance a where a.event_id = e.id),
+         (select count(*) from attendance a where a.event_id = e.id and a.out_at is not null),
+         (select count(distinct a.person_no) from attendance a where a.event_id = e.id),
+         (select count(*) from extras x where x.event_id = e.id),
+         (select count(*) from attendance a where a.event_id = e.id and (a.via = 'admin' or a.out_via = 'admin')),
+         coalesce(e.config->'attend'->>'anon', '') = 'true',
+         (select count(*) from responses r where r.event_id = e.id),
+         (select count(*) from questions q where q.event_id = e.id),
+         (select count(*) from polls p where p.event_id = e.id),
+         (select count(*) from polls p where p.event_id = e.id and p.answer is not null),
+         (select count(*) from sessions x where x.event_id = e.id and x.groups is not null),
+         coalesce(e.config->'cert'->>'enabled', '') = 'true'
+  from events e
+  where e.id = any(p_ids)
+  on conflict (event_id) do update set
+    title = excluded.title,
+    -- 부서 칸이 비면(팀 이름만 쓴 예전 행사) 정리해 둔 부서를 지킨다
+    org = case when excluded.org = '' then s.org else excluded.org end,
+    team = case when excluded.team = '' then s.team else excluded.team end,
+    last_used = excluded.last_used, recorded_at = excluded.recorded_at,
+    deleted_at = coalesce(excluded.deleted_at, s.deleted_at),
+    -- 숫자는 줄어들지 않게(지우기 직전에 일부가 먼저 지워져도 최댓값을 남김)
+    sessions = greatest(s.sessions, excluded.sessions), roster = greatest(s.roster, excluded.roster),
+    attend = greatest(s.attend, excluded.attend), attend_out = greatest(s.attend_out, excluded.attend_out),
+    people = greatest(s.people, excluded.people), walkins = greatest(s.walkins, excluded.walkins),
+    admin_marks = greatest(s.admin_marks, excluded.admin_marks), anon = excluded.anon,
+    survey = greatest(s.survey, excluded.survey), questions = greatest(s.questions, excluded.questions),
+    polls = greatest(s.polls, excluded.polls), quiz = greatest(s.quiz, excluded.quiz),
+    groups = greatest(s.groups, excluded.groups), cert = excluded.cert;
+$$;
 
 -- 새로 만든 함수를 바로 쓸 수 있게 API에 알린다
 notify pgrst, 'reload schema';
