@@ -60,6 +60,12 @@ body{background:#f7f4ff}
 .err{background:#fde7e7;color:#a3262a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:18px}
 @media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.top .cast{display:none}}
 @media print{.top{padding:24px 0 70px}.detail .drow,.no-print{display:none}body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid #e5e0f5}}
+.kbtn{font:inherit;text-align:left;cursor:pointer;border:0;width:100%}
+.kbtn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(42,22,96,.18)}
+.kbtn .more{font-size:12px;font-weight:700;color:#9E1C84;margin-left:4px}
+.kbtn[aria-expanded="true"] .more{color:#5d6377}
+#saveTbl td.n b{color:#9E1C84}
+#saveTbl tfoot td{font-weight:800;border-top:2px solid #e5def8;background:#faf8ff}
 </style>
 </head>
 <body>
@@ -78,10 +84,16 @@ body{background:#f7f4ff}
     <div class="kpi" style="--c:#5420C4"><div class="k">운영한 행사</div><div class="v"><span id="kEvents">–</span><small>건</small></div><div class="d">출석 5명 이상인 행사</div></div>
     <div class="kpi" style="--c:#106A3A"><div class="k">출석 연인원</div><div class="v"><span id="kAttend">–</span><small>명</small></div><div class="d">회차마다 출석한 사람을 모두 더한 수</div></div>
     <div class="kpi" style="--c:#0057A3"><div class="k">이용 부서</div><div class="v"><span id="kOrgs">–</span><small>곳</small></div><div class="d">행사를 연 주관 부서 수</div></div>
-    <div class="kpi" style="--c:#9E1C84"><div class="k">아낀 시간(환산)</div><div class="v"><span id="kHours">–</span><small>시간</small></div><div class="d">아래 산정 기준으로 계산한 추정치</div></div>
+    <button type="button" class="kpi kbtn" id="kHoursBtn" style="--c:#9E1C84"><div class="k">아낀 시간(환산) <span class="more">자세히 ▸</span></div><div class="v"><span id="kHours">–</span><small>시간</small></div><div class="d">누르면 어떻게 계산했는지 보여요</div></button>
   </section>
 
   <div id="err" class="err" hidden></div>
+  <section class="card" id="saveCard" hidden style="margin-top:18px">
+    <h2>아낀 시간(환산) 자세히</h2>
+    <p class="sub">종이 출석부로 했을 때 들었을 시간을 항목별로 어림한 값이에요. 실제 측정값이 아니라 추정치예요.</p>
+    <div class="scroll"><table class="tbl" id="saveTbl"></table></div>
+    <p class="basis" style="margin-top:12px">· 운영한 행사(출석 5명 이상)만 셉니다. · 분 기준은 담당자 의견을 들어 바꿀 수 있어요. · 시간은 반올림해요.</p>
+  </section>
 
   <section class="grid2">
     <div class="card"><h2>월별 운영</h2><p class="sub">막대는 연인원, 괄호는 행사 수</p><div id="monthly"></div></div>
@@ -94,11 +106,16 @@ body{background:#f7f4ff}
   </section>
 
   <section class="card detail" id="detailCard">
-    <h2>행사별 기록 <span style="font-size:13px;font-weight:600;color:#7a7f92">(담당자용)</span></h2>
-    <p class="sub">행사 이름과 부서가 나와서 성과 열쇠가 있어야 볼 수 있어요. 명단·이름·연락처는 기록하지 않아요.</p>
-    <div class="drow no-print" id="keyRow"><input id="key" type="password" placeholder="성과 열쇠를 붙여 넣으세요" autocomplete="off"><button type="button" class="btn" id="keyGo">보기</button></div>
-    <div class="drow no-print" id="dlRow" hidden><button type="button" class="btn" id="dl">📥 엑셀(CSV)로 받기</button><button type="button" class="btn ghost" id="print">🖨 인쇄·PDF</button><span id="dCount" style="font-size:13px;color:#5d6377"></span></div>
+    <h2>행사별 기록</h2>
+    <p class="sub">행사마다 주관 부서와 참석 인원이에요. 명단·참석자 이름·연락처는 기록하지 않아요.</p>
+    <div class="drow no-print"><input id="find" type="search" placeholder="행사 이름·부서로 찾기"><label style="font-size:13.5px;display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="showTest"> 시험 행사도 보기</label><button type="button" class="btn" id="dl">📥 엑셀(CSV)로 받기</button><button type="button" class="btn ghost" id="print">🖨 인쇄·PDF</button></div>
+    <p id="dCount" style="font-size:13px;color:#5d6377;margin:10px 0 0"></p>
     <div id="detail"></div>
+  </section>
+  <section class="card" style="margin-top:18px">
+    <h2>부서별 이용</h2>
+    <p class="sub">운영한 행사(출석 5명 이상) 기준</p>
+    <div id="byOrg"></div>
   </section>
 </main>
 <footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a></footer>
@@ -110,6 +127,28 @@ body{background:#f7f4ff}
   const A = window.App, $ = id => document.getElementById(id);
   // 환산 기준: 참석자 1명당 입구 대기·서명 1분, 행사 1건당 출석부 정리·엑셀 입력 30분
   const MIN_PER_PERSON = 1, MIN_PER_EVENT = 30;
+  // 아낀 시간 항목: [이름, 무엇을 줄였나, 1건에 몇 분, 무엇을 세나]
+  const SAVE = [
+    ['입구 출석 서명', '참석자가 줄 서서 명단 찾고 서명하던 시간', 1, '출석 연인원', r => r.attend],
+    ['출석부 정리·엑셀 입력', '담당자가 종이 출석부를 보고 엑셀로 옮기던 시간', 30, '행사 수', r => 1],
+    ['퇴실 확인', '끝날 때 퇴실 서명 받고 대조하던 시간(참석자 1명당)', 0.5, '퇴실 기록 수', r => r.out],
+    ['만족도 조사 집계', '조사지 나눠 주고 걷어서 입력하던 시간(응답 1건당)', 1, '만족도 응답 수', r => r.survey],
+    ['수료증·위촉장 만들기', '이름 바꿔 가며 한 장씩 만들고 나눠 주던 시간(1명당)', 2, '발급 대상 출석 인원', r => r.cert ? r.people : 0],
+    ['미참석자 연락', '명단 대조해 안 온 사람 찾던 시간(행사 1건당)', 10, '명단 있는 행사 수', r => r.roster > 0 && !r.anon ? 1 : 0]
+  ];
+  let pub = null, rows = [];
+  function saveItems() {
+    const real = rows.filter(r => r.real);
+    if (!real.length && pub) return [{ name: SAVE[0][0], why: SAVE[0][1], per: 1, what: SAVE[0][3], n: pub.attend || 0, min: (pub.attend || 0) }, { name: SAVE[1][0], why: SAVE[1][1], per: 30, what: SAVE[1][3], n: pub.events || 0, min: (pub.events || 0) * 30 }];
+    return SAVE.map(([name, why, per, what, f]) => { const n = real.reduce((t, r) => t + (f(r) || 0), 0); return { name, why, per, what, n, min: n * per }; });
+  }
+  function renderSave() {
+    const it = saveItems(), tot = it.reduce((t, x) => t + x.min, 0);
+    $('kHours').textContent = fmt(Math.round(tot / 60));
+    $('saveTbl').innerHTML = '<thead><tr><th>항목</th><th>무엇을 줄였나</th><th>기준</th><th>센 수</th><th>아낀 시간</th></tr></thead><tbody>' +
+      it.map(x => `<tr><td><b>${x.name}</b></td><td>${x.why}</td><td class="n">${x.per}분 × ${x.what}</td><td class="n">${fmt(x.n)}</td><td class="n"><b>${fmt(Math.round(x.min))}분</b></td></tr>`).join('') +
+      `</tbody><tfoot><tr><td colspan="4">합계</td><td class="n">${fmt(Math.round(tot))}분 ≈ ${fmt(Math.round(tot / 60))}시간</td></tr></tfoot>`;
+  }
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
   const ymd = s => s ? new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
   const FEAT = [['checkout','퇴실 체크','#5420C4'],['survey','만족도 조사','#0057A3'],['cert','수료증·위촉장','#106A3A'],['questions','질문 받기','#9E1C84'],
@@ -119,7 +158,7 @@ body{background:#f7f4ff}
     let s;
     try { s = await A.rpc('get_public_stats', {}); }
     catch (e) { $('err').hidden = false; $('err').textContent = '성과 숫자를 불러오지 못했어요. ' + (e.message || '') + ' (저장소에 성과 기록표 SQL을 실행했는지 확인해 주세요)'; $('period').textContent = ''; return; }
-    const hours = Math.round(((s.attend || 0) * MIN_PER_PERSON + (s.events || 0) * MIN_PER_EVENT) / 60);
+    pub = s; const hours = Math.round(saveItems().reduce((t, x) => t + x.min, 0) / 60);
     $('kEvents').textContent = fmt(s.events); $('kAttend').textContent = fmt(s.attend); $('kOrgs').textContent = fmt(s.orgs); $('kHours').textContent = fmt(hours);
     $('period').textContent = `${s.since ? s.since.replace(/-/g, '. ') + '.' : ''}부터 자동 집계 · 마지막 갱신 ${s.updated ? new Date(s.updated).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '–'}`;
     // 월별
@@ -137,38 +176,46 @@ body{background:#f7f4ff}
       · <b>집계 시작</b>: ${s.since || '–'}. 모아주임은 개인정보 보호를 위해 행사 기록을 마지막으로 쓴 날부터 10일 뒤 지워요. 성과 기록표는 지우기 직전에 <b>숫자만</b> 옮겨 적어 계속 쌓아요. 집계 시작 전에 지워진 행사는 들어 있지 않아요.<br>
       · <b>운영한 행사</b>: 한 번이라도 출석한 사람이 5명 이상인 행사(시험으로 만든 행사는 뺌). 시험 포함 전체 ${fmt(s.all_events)}건.<br>
       · <b>출석 연인원</b>: 회차마다 출석한 사람을 모두 더한 수. 회차 합계 ${fmt(s.sessions)}회.<br>
-      · <b>아낀 시간(환산)</b>: 참석자 1명당 입구 대기·서명 ${MIN_PER_PERSON}분 + 행사 1건당 출석부 정리·엑셀 입력 ${MIN_PER_EVENT}분으로 계산한 추정치예요.<br>
-      · 명단·참석자 이름·연락처는 성과 기록에 남기지 않아요.`;
+      · <b>아낀 시간(환산)</b>: 입구 서명·출석부 정리·퇴실 확인·만족도 집계·수료증·미참석자 연락에 들던 시간을 항목별로 어림한 추정치예요. 위 '아낀 시간' 칸을 누르면 자세히 보여요.<br>
+
+      · 행사 이름·주관 부서·인원은 누구나 볼 수 있어요. 명단·참석자 이름·연락처는 성과 기록에 남기지 않아요.`;
   }
 
-  // 행사별 기록(성과 열쇠)
-  let rows = [];
-  async function loadDetail(key) {
-    try { rows = await A.rpc('get_stats_detail', { p_key: key }); }
-    catch (e) { $('detail').innerHTML = `<div class="err">${A.esc(e.message || '불러오지 못했어요')}</div>`; return; }
-    try { sessionStorage.setItem('stats-key', key); } catch (e) {}
-    $('keyRow').hidden = true; $('dlRow').hidden = false;
-    const real = rows.filter(r => r.real).length;
-    $('dCount').textContent = `전체 ${rows.length}건 · 운영 ${real}건 (회색은 출석 5명 미만)`;
-    const tags = r => FEAT.filter(([k]) => k === 'checkout' ? r.out > 0 : k === 'walkin' ? r.walkins > 0 : k === 'anon' ? r.anon : k === 'cert' ? r.cert : r[k] > 0).map(([, t]) => `<span class="tag">${t}</span>`).join('');
-    $('detail').innerHTML = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>만든 날</th><th>행사</th><th>주관 부서</th><th>회차</th><th>명단</th><th>연인원</th><th>출석 인원</th><th>쓴 기능</th><th>상태</th></tr></thead><tbody>` +
-      rows.map(r => `<tr class="${r.real ? '' : 'test'}"><td class="n">${ymd(r.created)}</td><td>${A.esc(r.title || '(이름 없음)')}</td><td>${A.esc(r.org || '')}</td><td class="n">${r.sessions}</td><td class="n">${fmt(r.roster)}</td><td class="n">${fmt(r.attend)}</td><td class="n">${fmt(r.people)}</td><td>${tags(r)}</td><td>${r.deleted ? `<span class="tag g">${ymd(r.deleted)} 정리됨</span>` : '<span class="tag">진행 중</span>'}</td></tr>`).join('') +
+  // 행사별 기록(누구나 볼 수 있음: 행사 이름·부서·인원·쓴 기능만)
+  const tags = r => FEAT.filter(([k]) => k === 'checkout' ? r.out > 0 : k === 'walkin' ? r.walkins > 0 : k === 'anon' ? r.anon : k === 'cert' ? r.cert : r[k] > 0).map(([, t]) => `<span class="tag">${t}</span>`).join('');
+  function shown() {
+    const q = $('find').value.trim().toLowerCase(), t = $('showTest').checked;
+    return rows.filter(r => (t || r.real) && (!q || (r.title + ' ' + r.org).toLowerCase().includes(q)));
+  }
+  function renderDetail() {
+    const list = shown(), real = rows.filter(r => r.real).length;
+    $('dCount').textContent = `운영 행사 ${real}건${rows.length > real ? ` · 시험 ${rows.length - real}건` : ''}${list.length !== (($('showTest').checked) ? rows.length : real) ? ` · 찾은 행사 ${list.length}건` : ''}`;
+    $('detail').innerHTML = list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>만든 날</th><th>행사</th><th>주관 부서</th><th>회차</th><th>명단</th><th>출석 인원</th><th>연인원</th><th>쓴 기능</th><th>상태</th></tr></thead><tbody>` +
+      list.map(r => `<tr class="${r.real ? '' : 'test'}"><td class="n">${ymd(r.created)}</td><td>${A.esc(r.title || '(이름 없음)')}</td><td>${A.esc(r.org || '')}</td><td class="n">${r.sessions}</td><td class="n">${r.anon ? '–' : fmt(r.roster)}</td><td class="n"><b>${fmt(r.people)}</b></td><td class="n">${fmt(r.attend)}</td><td>${tags(r)}</td><td>${r.deleted ? `<span class="tag g">${ymd(r.deleted)} 정리됨</span>` : '<span class="tag">진행 중</span>'}</td></tr>`).join('') +
       '</tbody></table></div>' : '<div class="empty">아직 기록이 없어요.</div>';
+    // 부서별
+    const m = new Map();
+    rows.filter(r => r.real).forEach(r => { const k = r.org || '(부서 없음)'; const v = m.get(k) || { n: 0, p: 0 }; v.n++; v.p += r.attend; m.set(k, v); });
+    const arr = [...m.entries()].sort((a, b) => b[1].p - a[1].p), mx = Math.max(1, ...arr.map(([, v]) => v.p));
+    $('byOrg').innerHTML = arr.length ? '<div class="feat">' + arr.map(([k, v]) => `<div class="ft" style="grid-template-columns:150px 1fr 120px"><span class="t">${A.esc(k)}</span><span class="tr"><i style="width:${v.p / mx * 100}%"></i></span><span class="n">${v.n}건 · ${fmt(v.p)}명</span></div>`).join('') + '</div>' : '<div class="empty">아직 기록이 없어요.</div>';
+  }
+  async function loadDetail() {
+    try { rows = await A.rpc('get_public_events', {}); }
+    catch (e) { $('detail').innerHTML = `<div class="err">행사별 기록을 불러오지 못했어요. (저장소에 행사별 기록 SQL을 실행했는지 확인해 주세요)</div>`; return; }
+    renderDetail(); renderSave();
   }
   function csv() {
-    const H = ['만든 날', '마지막 사용', '정리된 날', '행사', '주관 부서', '회차', '명단 인원', '출석 연인원', '출석 인원', '퇴실', '명단 밖', '담당자 처리', '만족도 응답', '받은 질문', '던진 질문', '퀴즈', '조 편성', '위촉장·수료증', '이름 없이', '운영 집계 포함'];
+    const H = ['만든 날', '마지막 사용', '정리된 날', '행사', '주관 부서', '회차', '명단 인원', '출석 인원', '출석 연인원', '퇴실', '명단 밖', '만족도 응답', '받은 질문', '던진 질문', '퀴즈', '조 편성', '위촉장·수료증', '이름 없이', '운영 집계 포함'];
     const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-    const lines = [H.join(',')].concat(rows.map(r => [ymd(r.created), ymd(r.last_used), ymd(r.deleted), r.title, r.org, r.sessions, r.roster, r.attend, r.people, r.out, r.walkins, r.admin, r.survey, r.questions, r.polls, r.quiz, r.groups, r.cert ? 'O' : '', r.anon ? 'O' : '', r.real ? 'O' : ''].map(q).join(',')));
-    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const lines = [H.join(',')].concat(shown().map(r => [ymd(r.created), ymd(r.last_used), ymd(r.deleted), r.title, r.org, r.sessions, r.roster, r.people, r.attend, r.out, r.walkins, r.survey, r.questions, r.polls, r.quiz, r.groups, r.cert ? 'O' : '', r.anon ? 'O' : '', r.real ? 'O' : ''].map(q).join(',')));
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `모아주임_성과기록_${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}.csv`; document.body.appendChild(a); a.click(); a.remove();
   }
-  $('keyGo').onclick = () => { const k = $('key').value.trim(); if (k) loadDetail(k); };
-  $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('keyGo').click(); });
+  $('kHoursBtn').onclick = () => { const c = $('saveCard'), open = c.hidden; c.hidden = !open; $('kHoursBtn').setAttribute('aria-expanded', open); if (open) { renderSave(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  $('find').addEventListener('input', renderDetail); $('showTest').addEventListener('change', renderDetail);
   $('dl').onclick = csv; $('print').onclick = () => print();
-  const hk = (location.hash.match(/k=([0-9a-f]+)/) || [])[1]; let sk = null; try { sk = sessionStorage.getItem('stats-key'); } catch (e) {}
-  if (hk) { history.replaceState(null, '', location.pathname); loadDetail(hk); } else if (sk) loadDetail(sk);
-  addEventListener('hashchange', () => { const k = (location.hash.match(/k=([0-9a-f]+)/) || [])[1]; if (k) { history.replaceState(null, '', location.pathname); loadDetail(k); } });
+  loadDetail();
   load();
 })();
 </script>

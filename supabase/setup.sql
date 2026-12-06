@@ -1437,5 +1437,20 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_stats_detail(text) to authenticated'; end if;
 end $$;
 
+-- 공개 행사 목록(성과 화면). 행사 이름·주관 부서·날짜·인원·쓴 기능만. 명단·이름·연락처는 없다.
+create or replace function get_public_events() returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'title', title, 'org', org, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
+      'sessions', sessions, 'roster', roster, 'attend', attend, 'out', attend_out, 'people', people, 'walkins', walkins,
+      'anon', anon, 'survey', survey, 'questions', questions, 'polls', polls, 'quiz', quiz,
+      'groups', groups, 'cert', cert, 'real', people >= 5) order by created_at desc), '[]'::jsonb)
+  from event_stats;
+$$;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'grant execute on function get_public_events() to anon'; end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_public_events() to authenticated'; end if;
+end $$;
+
 -- 새로 만든 함수를 바로 쓸 수 있게 API에 알린다
 notify pgrst, 'reload schema';
