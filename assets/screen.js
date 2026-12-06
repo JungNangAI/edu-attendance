@@ -711,6 +711,21 @@
       qrT = setTimeout(refreshQr, ms + 250);
     } catch (e) { qrT = setTimeout(refreshQr, 4000); }
   }
+  /* QR 크게 보기: 강의실 화면의 QR을 화면 가득. 바뀌는 QR이어도 그대로 따라 바뀐다 */
+  const qrBig = $('qrBig');
+  function qrBigSync() { if (qrBig.hidden) return; $('qrBigBox').innerHTML = $('qr').innerHTML; $('qrBigHint').textContent = $('qrHint').textContent; }
+  function qrBigOpen() { qrBig.hidden = false; qrBigSync(); }
+  function qrBigClose() { qrBig.hidden = true; $('qrBigBox').innerHTML = ''; }
+  new MutationObserver(qrBigSync).observe($('qr'), { childList: true, subtree: true });
+  new MutationObserver(qrBigSync).observe($('qrHint'), { childList: true, characterData: true, subtree: true });
+  $('qrZoom').addEventListener('click', e => { e.stopPropagation(); qrBigOpen(); });
+  document.querySelector('.qr-card').addEventListener('click', e => { if (!e.target.closest('button,a,input')) qrBigOpen(); });
+  qrBig.addEventListener('click', qrBigClose);
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    if (e.key === 'Escape' && !qrBig.hidden) { qrBigClose(); e.stopPropagation(); }
+    else if ((e.key === 'q' || e.key === 'Q' || e.key === 'ㅂ') && !e.ctrlKey && !e.metaKey && !e.altKey) { qrBig.hidden ? qrBigOpen() : qrBigClose(); }
+  });
   let surveyN = 0;
   let pollNow = null;
   const isTalk = () => mode === 'qna' || mode === 'poll';

@@ -312,3 +312,18 @@ body.phone-admin .buddy{display:none}
 .tk-sum span small{color:#b08900;margin-left:.4vh}
 body:not(.mode-talk) .buddy{left:auto;right:2vh;bottom:9vh;flex-direction:row-reverse}
 body:not(.mode-talk) .buddy p::before{left:auto;right:-1.6vh;border-right:1vh solid transparent;border-left:1.6vh solid #1b2133}
+
+/* QR 크게 보기: 뒷자리에서도 찍을 수 있게 화면 가득 */
+.qr-card{cursor:zoom-in}
+.qr-zoom{position:absolute;right:1vh;bottom:1vh;z-index:3;border:0;border-radius:99px;background:var(--accent);color:#fff;font:700 1.5vh/1 inherit;padding:.7vh 1.1vh;cursor:pointer;opacity:.85;box-shadow:0 .4vh 1vh rgba(0,0,0,.18)}
+.qr-zoom:hover{opacity:1}
+.qr-big{position:fixed;inset:0;z-index:9000;background:rgba(10,12,28,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:qbIn .18s ease-out}
+.qr-big[hidden]{display:none}
+.qb-in{background:#fff;color:#1b2133;border-radius:3vh;padding:3vh 3vh 2.2vh;text-align:center;box-shadow:0 2vh 6vh rgba(0,0,0,.4);border:.8vh solid var(--accent)}
+.qb-qr{width:min(78vh,86vw);aspect-ratio:1;margin:0 auto}
+.qb-qr svg{width:100%;height:100%;display:block}
+.qb-qr .qr-lock{position:static;height:100%;font-size:3vh}
+.qb-hint{margin:1.6vh 0 0;font-size:3.2vh;font-weight:800;line-height:1.35;white-space:pre-line}
+.qb-close{margin:.8vh 0 0;font-size:1.7vh;color:#6a7285}
+@keyframes qbIn{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.qr-big{animation:none}}

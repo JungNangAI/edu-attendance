@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/common.css?v=20261115c">
-<link rel="stylesheet" href="assets/screen.css?v=20261202c">
+<link rel="stylesheet" href="assets/screen.css?v=20261206a">
 <link rel="stylesheet" href="assets/themes.css?v=20261115">
 </head>
 <body class="screen theme-card">
@@ -24,7 +24,7 @@
 </header>
 <main class="s-main">
   <aside class="s-side">
-    <div class="qr-card"><div class="qr-box" id="qr"></div><div class="qr-timer" id="qrTimer" hidden><i></i></div><p id="qrHint"></p></div>
+    <div class="qr-card"><button type="button" class="qr-zoom" id="qrZoom" title="QR 크게 보기 (Q)">🔍 크게</button><div class="qr-box" id="qr"></div><div class="qr-timer" id="qrTimer" hidden><i></i></div><p id="qrHint"></p></div>
     <div class="counter">
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="bar" id="ringBar" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg>
       <div><div class="count-num"><b id="count">0</b> <span>/ <span id="total">0</span></span></div><div class="count-unit" id="unit">명 출석</div></div>
@@ -75,6 +75,7 @@
 <script src="assets/wordcloud2.js?v=20261117"></script>
 <script src="assets/buddy.js?v=20261118c"></script>
 <script src="assets/talk.js?v=20261118d"></script>
-<script src="assets/screen.js?v=20261203c"></script>
+<div class="qr-big" id="qrBig" hidden><div class="qb-in"><div class="qb-qr" id="qrBigBox"></div><p class="qb-hint" id="qrBigHint"></p><p class="qb-close">아무 곳이나 누르거나 Esc를 누르면 닫혀요</p></div></div>
+<script src="assets/screen.js?v=20261206a"></script>
 </body>
 </html>
