@@ -31,6 +31,31 @@
     }
     o.putImageData(img, 0, 0);
   }
+  // 마크를 도장 무늬로: 바탕(투명이거나 네 귀퉁이 색)은 비우고, 바탕과 다른 부분만 남긴다
+  function markMask(mark, w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const o = c.getContext('2d'); o.drawImage(mark, 0, 0, w, h);
+    const img = o.getImageData(0, 0, w, h), px = img.data;
+    const at = (x, y) => (y * w + x) * 4;
+    const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
+    const opaque = corners.filter(i => px[i + 3] > 200);
+    let bg = null;
+    if (opaque.length >= 3) bg = [0, 1, 2].map(k => opaque.reduce((t, i) => t + px[i + k], 0) / opaque.length);
+    for (let i = 0; i < px.length; i += 4) {
+      let a = px[i + 3] / 255;
+      if (bg) {
+        const d = Math.sqrt((px[i] - bg[0]) ** 2 + (px[i + 1] - bg[1]) ** 2 + (px[i + 2] - bg[2]) ** 2);
+        a *= Math.max(0, Math.min(1, (d - 28) / 70));
+      } else {
+        // 투명 바탕인데 아주 밝은(흰색에 가까운) 부분은 종이에 찍혀도 안 보이니 비운다
+        const lum = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) / 255;
+        if (lum > 0.93) a *= Math.max(0, (1 - lum) / 0.07);
+      }
+      px[i] = px[i + 1] = px[i + 2] = 0; px[i + 3] = Math.round(a * 255);
+    }
+    o.putImageData(img, 0, 0);
+    return c;
+  }
   // 직인: 마크가 있으면 마크로, 없으면 명의 글자로 네모 도장을 만든다
   function makeSeal(size, mark, issuer) {
     const off = document.createElement('canvas'); off.width = off.height = size;
@@ -38,8 +63,8 @@
     o.fillStyle = `rgb(${INK})`; o.fillRect(0, 0, size, size); o.clearRect(bw, bw, size - bw * 2, size - bw * 2);
     if (mark) {
       const pad = size * 0.15, inner = size - pad * 2, k = Math.min(inner / mark.naturalWidth, inner / mark.naturalHeight);
-      const mw = mark.naturalWidth * k, mh = mark.naturalHeight * k;
-      o.drawImage(mark, (size - mw) / 2, (size - mh) / 2, mw, mh);
+      const mw = Math.max(1, Math.round(mark.naturalWidth * k)), mh = Math.max(1, Math.round(mark.naturalHeight * k));
+      o.drawImage(markMask(mark, mw, mh), Math.round((size - mw) / 2), Math.round((size - mh) / 2));
     } else {
       const chars = [...String(issuer || '직인').replace(/\s/g, '')].slice(0, 9);
       if (chars.length > 1 && chars.length < 4) chars.push('인');
