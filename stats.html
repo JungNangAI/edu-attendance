@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모아주임 성과</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/common.css?v=20261115c">
+<style>
+body{background:#f7f4ff}
+.top{background:linear-gradient(150deg,#22124F 0%,#3B1D8F 55%,#6A35D6 100%);color:#fff;padding:34px 0 86px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--tri)}
+.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.top .slogan{height:30px;display:block;margin-bottom:18px}
+.top .eb{display:inline-block;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px}
+.top h1{font-size:clamp(28px,4.6vw,42px);margin:10px 0 6px;font-weight:800;letter-spacing:-.02em}
+.top h1 em{font-style:normal;color:#FFD43B}
+.top p{margin:0;color:rgba(255,255,255,.82);font-size:15px}
+.top .cast{width:min(30vw,190px);margin-bottom:-60px;filter:drop-shadow(0 12px 20px rgba(20,8,60,.35))}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-56px;position:relative}
+.kpi{background:#fff;border-radius:18px;padding:20px 20px 18px;box-shadow:0 10px 30px rgba(42,22,96,.12);border-top:6px solid var(--c)}
+.kpi .k{font-size:14px;font-weight:700;color:#5d6377}
+.kpi .v{font-size:clamp(30px,4.4vw,44px);font-weight:800;color:#1e1838;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:16px;font-weight:700;color:#5d6377;margin-left:2px}
+.kpi .d{font-size:12.5px;color:#7a7f92;margin-top:6px;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:18px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 20px rgba(42,22,96,.08)}
+.card h2{font-size:18px;margin:0 0 4px;font-weight:800}
+.card .sub{font-size:13px;color:#7a7f92;margin:0 0 14px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:200px;padding-top:24px;border-bottom:2px solid #ece6fb}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bar i{display:block;width:min(46px,100%);background:linear-gradient(180deg,#8A55F0,#5420C4);border-radius:8px 8px 0 0;position:relative;min-height:3px}
+.bar i b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#3B1D8F;white-space:nowrap;font-style:normal}
+.bar span{font-size:12px;color:#5d6377;margin-top:6px;white-space:nowrap}
+.bars-lab{display:flex;gap:10px}
+.feat{display:grid;gap:9px}
+.ft{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-size:14px}
+.ft .t{font-weight:700}
+.ft .tr{height:12px;background:#f1edfb;border-radius:99px;overflow:hidden}
+.ft .tr i{display:block;height:100%;background:var(--c,#5420C4);border-radius:99px}
+.ft .n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.empty{color:#7a7f92;font-size:14px;padding:30px 0;text-align:center}
+.basis{margin-top:16px;font-size:13px;color:#5d6377;line-height:1.75}
+.basis b{color:#1e1838}
+.detail{margin-top:18px}
+.drow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.drow input{flex:1;min-width:200px;font:inherit;padding:10px 12px;border:1.5px solid #d9d2ef;border-radius:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+.tbl th{background:#f3effd;text-align:left;padding:9px 10px;font-weight:800;color:#3B1D8F;white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid #f0ecfa;vertical-align:top}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.test td{color:#9a9fb1}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;margin:1px 2px 1px 0;background:#efe9ff;color:#5420C4}
+.tag.g{background:#eef0f4;color:#7a7f92}
+.scroll{overflow-x:auto}
+.foot2{text-align:center;font-size:13px;color:#7a7f92;padding:30px 0 40px}
+.err{background:#fde7e7;color:#a3262a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:18px}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.top .cast{display:none}}
+@media print{.top{padding:24px 0 70px}.detail .drow,.no-print{display:none}body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid #e5e0f5}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <img class="slogan" src="assets/defaults/jungnang_slogan_white.png" alt="나의 자랑 우리 중랑">
+    <span class="eb">행정AX ③ · 성과 기록</span>
+    <h1>모아주임 <em>성과</em></h1>
+    <p id="period">불러오는 중…</p>
+  </div>
+  <img class="cast" src="assets/defaults/moajuim.png?v=20261203" alt="">
+</div></header>
+
+<main class="wrap">
+  <section class="kpis">
+    <div class="kpi" style="--c:#5420C4"><div class="k">운영한 행사</div><div class="v"><span id="kEvents">–</span><small>건</small></div><div class="d">출석 5명 이상인 행사</div></div>
+    <div class="kpi" style="--c:#106A3A"><div class="k">출석 연인원</div><div class="v"><span id="kAttend">–</span><small>명</small></div><div class="d">회차마다 출석한 사람을 모두 더한 수</div></div>
+    <div class="kpi" style="--c:#0057A3"><div class="k">이용 부서</div><div class="v"><span id="kOrgs">–</span><small>곳</small></div><div class="d">행사를 연 주관 부서 수</div></div>
+    <div class="kpi" style="--c:#9E1C84"><div class="k">아낀 시간(환산)</div><div class="v"><span id="kHours">–</span><small>시간</small></div><div class="d">아래 산정 기준으로 계산한 추정치</div></div>
+  </section>
+
+  <div id="err" class="err" hidden></div>
+
+  <section class="grid2">
+    <div class="card"><h2>월별 운영</h2><p class="sub">막대는 연인원, 괄호는 행사 수</p><div id="monthly"></div></div>
+    <div class="card"><h2>많이 쓴 기능</h2><p class="sub">그 기능을 쓴 행사 수</p><div id="features" class="feat"></div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>산정 기준</h2>
+    <div class="basis" id="basis"></div>
+  </section>
+
+  <section class="card detail" id="detailCard">
+    <h2>행사별 기록 <span style="font-size:13px;font-weight:600;color:#7a7f92">(담당자용)</span></h2>
+    <p class="sub">행사 이름과 부서가 나와서 성과 열쇠가 있어야 볼 수 있어요. 명단·이름·연락처는 기록하지 않아요.</p>
+    <div class="drow no-print" id="keyRow"><input id="key" type="password" placeholder="성과 열쇠를 붙여 넣으세요" autocomplete="off"><button type="button" class="btn" id="keyGo">보기</button></div>
+    <div class="drow no-print" id="dlRow" hidden><button type="button" class="btn" id="dl">📥 엑셀(CSV)로 받기</button><button type="button" class="btn ghost" id="print">🖨 인쇄·PDF</button><span id="dCount" style="font-size:13px;color:#5d6377"></span></div>
+    <div id="detail"></div>
+  </section>
+</main>
+<footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a></footer>
+
+<script src="config.js"></script>
+<script src="assets/common.js?v=20261118c"></script>
+<script>
+(function(){
+  const A = window.App, $ = id => document.getElementById(id);
+  // 환산 기준: 참석자 1명당 입구 대기·서명 1분, 행사 1건당 출석부 정리·엑셀 입력 30분
+  const MIN_PER_PERSON = 1, MIN_PER_EVENT = 30;
+  const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+  const ymd = s => s ? new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
+  const FEAT = [['checkout','퇴실 체크','#5420C4'],['survey','만족도 조사','#0057A3'],['cert','수료증·위촉장','#106A3A'],['questions','질문 받기','#9E1C84'],
+                ['polls','워드클라우드·투표','#C2410C'],['quiz','퀴즈','#B45309'],['groups','조 편성','#0F766E'],['walkin','명단 밖 직접 쓰기','#475569'],['anon','이름 없이 받기','#6B7280']];
+
+  async function load() {
+    let s;
+    try { s = await A.rpc('get_public_stats', {}); }
+    catch (e) { $('err').hidden = false; $('err').textContent = '성과 숫자를 불러오지 못했어요. ' + (e.message || '') + ' (저장소에 성과 기록표 SQL을 실행했는지 확인해 주세요)'; $('period').textContent = ''; return; }
+    const hours = Math.round(((s.attend || 0) * MIN_PER_PERSON + (s.events || 0) * MIN_PER_EVENT) / 60);
+    $('kEvents').textContent = fmt(s.events); $('kAttend').textContent = fmt(s.attend); $('kOrgs').textContent = fmt(s.orgs); $('kHours').textContent = fmt(hours);
+    $('period').textContent = `${s.since ? s.since.replace(/-/g, '. ') + '.' : ''}부터 자동 집계 · 마지막 갱신 ${s.updated ? new Date(s.updated).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '–'}`;
+    // 월별
+    const months = Object.entries(s.monthly || {});
+    if (!months.length) $('monthly').innerHTML = '<div class="empty">아직 집계된 행사가 없어요.</div>';
+    else {
+      const max = Math.max(...months.map(([, v]) => v.attend || 0), 1);
+      $('monthly').innerHTML = '<div class="bars">' + months.map(([ym, v]) => `<div class="bar"><i style="height:${Math.max(2, (v.attend || 0) / max * 100)}%"><b>${fmt(v.attend)}명</b></i><span>${+ym.slice(5)}월 (${v.events})</span></div>`).join('') + '</div>';
+    }
+    // 기능
+    const f = s.features || {}, fmax = Math.max(1, ...FEAT.map(([k]) => f[k] || 0));
+    $('features').innerHTML = FEAT.map(([k, t, c]) => [k, t, c, f[k] || 0]).sort((a, b) => b[3] - a[3])
+      .map(([k, t, c, n]) => `<div class="ft" style="--c:${c}"><span class="t">${t}</span><span class="tr"><i style="width:${n / fmax * 100}%"></i></span><span class="n">${n}</span></div>`).join('');
+    $('basis').innerHTML = `
+      · <b>집계 시작</b>: ${s.since || '–'}. 모아주임은 개인정보 보호를 위해 행사 기록을 마지막으로 쓴 날부터 10일 뒤 지워요. 성과 기록표는 지우기 직전에 <b>숫자만</b> 옮겨 적어 계속 쌓아요. 집계 시작 전에 지워진 행사는 들어 있지 않아요.<br>
+      · <b>운영한 행사</b>: 한 번이라도 출석한 사람이 5명 이상인 행사(시험으로 만든 행사는 뺌). 시험 포함 전체 ${fmt(s.all_events)}건.<br>
+      · <b>출석 연인원</b>: 회차마다 출석한 사람을 모두 더한 수. 회차 합계 ${fmt(s.sessions)}회.<br>
+      · <b>아낀 시간(환산)</b>: 참석자 1명당 입구 대기·서명 ${MIN_PER_PERSON}분 + 행사 1건당 출석부 정리·엑셀 입력 ${MIN_PER_EVENT}분으로 계산한 추정치예요.<br>
+      · 명단·참석자 이름·연락처는 성과 기록에 남기지 않아요.`;
+  }
+
+  // 행사별 기록(성과 열쇠)
+  let rows = [];
+  async function loadDetail(key) {
+    try { rows = await A.rpc('get_stats_detail', { p_key: key }); }
+    catch (e) { $('detail').innerHTML = `<div class="err">${A.esc(e.message || '불러오지 못했어요')}</div>`; return; }
+    try { sessionStorage.setItem('stats-key', key); } catch (e) {}
+    $('keyRow').hidden = true; $('dlRow').hidden = false;
+    const real = rows.filter(r => r.real).length;
+    $('dCount').textContent = `전체 ${rows.length}건 · 운영 ${real}건 (회색은 출석 5명 미만)`;
+    const tags = r => FEAT.filter(([k]) => k === 'checkout' ? r.out > 0 : k === 'walkin' ? r.walkins > 0 : k === 'anon' ? r.anon : k === 'cert' ? r.cert : r[k] > 0).map(([, t]) => `<span class="tag">${t}</span>`).join('');
+    $('detail').innerHTML = rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>만든 날</th><th>행사</th><th>주관 부서</th><th>회차</th><th>명단</th><th>연인원</th><th>출석 인원</th><th>쓴 기능</th><th>상태</th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="${r.real ? '' : 'test'}"><td class="n">${ymd(r.created)}</td><td>${A.esc(r.title || '(이름 없음)')}</td><td>${A.esc(r.org || '')}</td><td class="n">${r.sessions}</td><td class="n">${fmt(r.roster)}</td><td class="n">${fmt(r.attend)}</td><td class="n">${fmt(r.people)}</td><td>${tags(r)}</td><td>${r.deleted ? `<span class="tag g">${ymd(r.deleted)} 정리됨</span>` : '<span class="tag">진행 중</span>'}</td></tr>`).join('') +
+      '</tbody></table></div>' : '<div class="empty">아직 기록이 없어요.</div>';
+  }
+  function csv() {
+    const H = ['만든 날', '마지막 사용', '정리된 날', '행사', '주관 부서', '회차', '명단 인원', '출석 연인원', '출석 인원', '퇴실', '명단 밖', '담당자 처리', '만족도 응답', '받은 질문', '던진 질문', '퀴즈', '조 편성', '위촉장·수료증', '이름 없이', '운영 집계 포함'];
+    const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const lines = [H.join(',')].concat(rows.map(r => [ymd(r.created), ymd(r.last_used), ymd(r.deleted), r.title, r.org, r.sessions, r.roster, r.attend, r.people, r.out, r.walkins, r.admin, r.survey, r.questions, r.polls, r.quiz, r.groups, r.cert ? 'O' : '', r.anon ? 'O' : '', r.real ? 'O' : ''].map(q).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `모아주임_성과기록_${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  }
+  $('keyGo').onclick = () => { const k = $('key').value.trim(); if (k) loadDetail(k); };
+  $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('keyGo').click(); });
+  $('dl').onclick = csv; $('print').onclick = () => print();
+  const hk = (location.hash.match(/k=([0-9a-f]+)/) || [])[1]; let sk = null; try { sk = sessionStorage.getItem('stats-key'); } catch (e) {}
+  if (hk) { history.replaceState(null, '', location.pathname); loadDetail(hk); } else if (sk) loadDetail(sk);
+  addEventListener('hashchange', () => { const k = (location.hash.match(/k=([0-9a-f]+)/) || [])[1]; if (k) { history.replaceState(null, '', location.pathname); loadDetail(k); } });
+  load();
+})();
+</script>
+</body>
+</html>

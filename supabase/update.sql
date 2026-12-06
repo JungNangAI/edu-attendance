@@ -1416,5 +1416,25 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_public_stats() to authenticated'; end if;
 end $$;
 
+-- 성과 화면의 '행사별 기록'은 성과 열쇠가 있어야 본다(행사 이름·부서가 나오므로). 열쇠 확인:  select value from app_settings where key = 'stats_key';
+insert into app_settings(key, value) values ('stats_key', encode(extensions.gen_random_bytes(12), 'hex'))
+  on conflict (key) do nothing;
+create or replace function get_stats_detail(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if p_key is null or p_key <> (select value from app_settings where key = 'stats_key') then
+    raise exception '성과 열쇠가 맞지 않아요';
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object(
+      'title', title, 'org', org, 'created', created_at, 'last_used', last_used, 'deleted', deleted_at,
+      'sessions', sessions, 'roster', roster, 'attend', attend, 'out', attend_out, 'people', people, 'walkins', walkins,
+      'admin', admin_marks, 'anon', anon, 'survey', survey, 'questions', questions, 'polls', polls, 'quiz', quiz,
+      'groups', groups, 'cert', cert, 'real', people >= 5) order by created_at desc) from event_stats), '[]'::jsonb);
+end $$;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then execute 'grant execute on function get_stats_detail(text) to anon'; end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_stats_detail(text) to authenticated'; end if;
+end $$;
+
 -- 새로 만든 함수를 바로 쓸 수 있게 API에 알린다
 notify pgrst, 'reload schema';
