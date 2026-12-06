@@ -124,6 +124,22 @@
     return data;
   }
 
+  /* ---------- 방문 수: 화면마다 하루에 한 번만 센다(이름·기기 정보는 보내지 않음) ---------- */
+  (function countVisit() {
+    try {
+      const f = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+      const page = f === 'index' ? 'home' : f;
+      if (!['home', 'admin', 'screen', 'join', 'cert', 'stats'].includes(page)) return;
+      if (!/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+      const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+      const ls = window.localStorage, pk = 'moa_v_' + page, sk = 'moa_v__site';
+      if (ls.getItem(pk) === d) return;
+      const site = ls.getItem(sk) !== d;
+      ls.setItem(pk, d); ls.setItem(sk, d);
+      setTimeout(() => { rpc('log_visit', { p_page: page, p_site: site }).catch(() => {}); }, 800);
+    } catch (e) {}
+  })();
+
   /* ---------- 주소 ---------- */
   const query = name => new URLSearchParams(location.search).get(name);
   const hashParam = name => new URLSearchParams(location.hash.replace(/^#/, '')).get(name);

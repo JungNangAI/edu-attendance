@@ -37,6 +37,7 @@ body{background:#f7f4ff}
 .bar span{font-size:12px;color:#5d6377;margin-top:6px;white-space:nowrap}
 .bars-lab{display:flex;gap:10px}
 .feat{display:grid;gap:9px}
+.vk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}.vk div{background:#F6F3FF;border-radius:12px;padding:12px 14px}.vk span{display:block;font-size:13px;color:#5d6377}.vk b{font-size:24px;color:#3B1D8F}.vh{font-size:14px;margin:4px 0 10px;color:#3a3f55}
 .ft{display:grid;grid-template-columns:110px 1fr 40px;align-items:center;gap:10px;font-size:14px}
 .ft .t{font-weight:700}
 .ft .tr{height:12px;background:#f1edfb;border-radius:99px;overflow:hidden}
@@ -95,6 +96,16 @@ body{background:#f7f4ff}
     <p class="basis" style="margin-top:12px">· 운영한 행사(출석 5명 이상)만 셉니다. · 분 기준은 담당자 의견을 들어 바꿀 수 있어요. · 시간은 반올림해요.</p>
   </section>
 
+  <section class="card" id="visitCard" style="margin-top:18px" hidden>
+    <h2>사이트 방문</h2>
+    <p class="sub" id="visitSub">하루에 한 브라우저를 한 번만 세요. 이름·기기 정보는 저장하지 않아요.</p>
+    <div class="vk"><div><span>누적 방문</span><b id="vTotal">–</b></div><div><span>오늘</span><b id="vToday">–</b></div><div><span>집계 시작</span><b id="vSince">–</b></div></div>
+    <div class="grid2" style="margin-top:6px">
+      <div><h3 class="vh">최근 날짜별 방문</h3><div id="vDaily"></div></div>
+      <div><h3 class="vh">화면별 방문</h3><div id="vPages" class="feat"></div></div>
+    </div>
+  </section>
+
   <section class="grid2">
     <div class="card"><h2>월별 운영</h2><p class="sub">막대는 연인원, 괄호는 행사 수</p><div id="monthly"></div></div>
     <div class="card"><h2>많이 쓴 기능</h2><p class="sub">그 기능을 쓴 행사 수</p><div id="features" class="feat"></div></div>
@@ -121,7 +132,7 @@ body{background:#f7f4ff}
 <footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a></footer>
 
 <script src="config.js"></script>
-<script src="assets/common.js?v=20261118c"></script>
+<script src="assets/common.js?v=20261206v"></script>
 <script>
 (function(){
   const A = window.App, $ = id => document.getElementById(id);
@@ -200,6 +211,19 @@ body{background:#f7f4ff}
     const arr = [...m.entries()].sort((a, b) => b[1].p - a[1].p), mx = Math.max(1, ...arr.map(([, v]) => v.p));
     $('byOrg').innerHTML = arr.length ? '<div class="feat">' + arr.map(([k, v]) => `<div class="ft" style="grid-template-columns:150px 1fr 120px"><span class="t">${A.esc(k)}</span><span class="tr"><i style="width:${v.p / mx * 100}%"></i></span><span class="n">${v.n}건 · ${fmt(v.p)}명</span></div>`).join('') + '</div>' : '<div class="empty">아직 기록이 없어요.</div>';
   }
+  async function loadVisits() {
+    let v; try { v = await A.rpc('get_site_visits', {}); } catch (e) { return; }
+    if (!v) return;
+    $('visitCard').hidden = false;
+    $('vTotal').textContent = fmt(v.total) + '회'; $('vToday').textContent = fmt(v.today) + '회'; $('vSince').textContent = v.since ? (+v.since.slice(5, 7)) + '. ' + (+v.since.slice(8)) + '.' : '오늘부터';
+    const days = Object.entries(v.daily || {}).sort().slice(-14);
+    if (!days.length) $('vDaily').innerHTML = '<div class="empty">아직 기록이 없어요.</div>';
+    else { const mx = Math.max(...days.map(d => d[1]), 1);
+      $('vDaily').innerHTML = '<div class="bars">' + days.map(([d, n]) => `<div class="bar"><i style="height:${Math.max(2, n / mx * 100)}%"><b>${n}</b></i><span>${+d.slice(5, 7)}/${+d.slice(8)}</span></div>`).join('') + '</div>'; }
+    const NAMES = [['home', '첫 화면', '#5420C4'], ['join', '참석자 출석 화면', '#0057A3'], ['screen', '강의실 화면', '#106A3A'], ['admin', '행사 만들기·설정', '#9E1C84'], ['cert', '위촉장·수료증 받기', '#B45309'], ['stats', '성과 기록표', '#475569']];
+    const pg = v.pages || {}, pm = Math.max(1, ...NAMES.map(([k]) => pg[k] || 0));
+    $('vPages').innerHTML = NAMES.map(([k, t, c]) => `<div class="ft" style="--c:${c}"><span class="t">${t}</span><span class="tr"><i style="width:${(pg[k] || 0) / pm * 100}%"></i></span><span class="n">${fmt(pg[k] || 0)}</span></div>`).join('');
+  }
   async function loadDetail() {
     try { rows = await A.rpc('get_public_events', {}); }
     catch (e) { $('detail').innerHTML = `<div class="err">행사별 기록을 불러오지 못했어요. (저장소에 행사별 기록 SQL을 실행했는지 확인해 주세요)</div>`; return; }
@@ -218,6 +242,7 @@ body{background:#f7f4ff}
   $('dl').onclick = csv; $('print').onclick = () => print();
   loadDetail();
   load();
+  loadVisits();
 })();
 </script>
 </body>

@@ -1452,5 +1452,50 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then execute 'grant execute on function get_public_events() to authenticated'; end if;
 end $$;
 
+-- ── 사이트 방문 수 (모아주임) ──────────────────────────────────
+-- 날짜·화면별로 '그날 처음 연 브라우저 수'만 센다. IP·기기·이름 등은 저장하지 않는다.
+create table if not exists site_visits (
+  day date not null,
+  page text not null,
+  n integer not null default 0,
+  primary key (day, page)
+);
+alter table site_visits enable row level security;
+
+create or replace function log_visit(p_page text, p_site boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+declare d date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if p_page not in ('home','admin','screen','join','cert','stats') then return; end if;
+  insert into site_visits(day, page, n) values (d, p_page, 1)
+    on conflict (day, page) do update set n = site_visits.n + 1;
+  if p_site then
+    insert into site_visits(day, page, n) values (d, '_site', 1)
+      on conflict (day, page) do update set n = site_visits.n + 1;
+  end if;
+end $$;
+
+create or replace function get_site_visits() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'since', (select min(day) from site_visits),
+    'total', coalesce((select sum(n) from site_visits where page = '_site'), 0),
+    'today', coalesce((select sum(n) from site_visits where page = '_site' and day = (now() at time zone 'Asia/Seoul')::date), 0),
+    'pages', coalesce((select jsonb_object_agg(page, s) from (select page, sum(n) s from site_visits where page <> '_site' group by page) x), '{}'::jsonb),
+    'daily', coalesce((select jsonb_object_agg(day::text, s) from (select day, sum(n) s from site_visits where page = '_site' and day > (now() at time zone 'Asia/Seoul')::date - 60 group by day) x), '{}'::jsonb),
+    'monthly', coalesce((select jsonb_object_agg(m, s) from (select to_char(day,'YYYY-MM') m, sum(n) s from site_visits where page = '_site' group by 1) x), '{}'::jsonb)
+  );
+$$;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'grant execute on function log_visit(text, boolean) to anon';
+    execute 'grant execute on function get_site_visits() to anon';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'authenticated') then
+    execute 'grant execute on function log_visit(text, boolean) to authenticated';
+    execute 'grant execute on function get_site_visits() to authenticated';
+  end if;
+end $$;
+
 -- 새로 만든 함수를 바로 쓸 수 있게 API에 알린다
 notify pgrst, 'reload schema';
