@@ -317,7 +317,7 @@ body:not(.mode-talk) .buddy p::before{left:auto;right:-1.6vh;border-right:1vh so
 .qr-card{cursor:zoom-in}
 .qr-zoom{position:absolute;right:1vh;bottom:1vh;z-index:3;border:0;border-radius:99px;background:var(--accent);color:#fff;font:700 1.5vh/1 inherit;padding:.7vh 1.1vh;cursor:pointer;opacity:.85;box-shadow:0 .4vh 1vh rgba(0,0,0,.18)}
 .qr-zoom:hover{opacity:1}
-.qr-big{position:fixed;inset:0;z-index:9000;background:rgba(10,12,28,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:qbIn .18s ease-out}
+.qr-big{position:fixed;inset:0;z-index:1400;background:rgba(10,12,28,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:qbIn .18s ease-out}
 .qr-big[hidden]{display:none}
 .qb-in{background:#fff;color:#1b2133;border-radius:3vh;padding:3vh 3vh 2.2vh;text-align:center;box-shadow:0 2vh 6vh rgba(0,0,0,.4);border:.8vh solid var(--accent)}
 .qb-qr{width:min(78vh,86vw);aspect-ratio:1;margin:0 auto}
@@ -327,3 +327,15 @@ body:not(.mode-talk) .buddy p::before{left:auto;right:-1.6vh;border-right:1vh so
 .qb-close{margin:.8vh 0 0;font-size:1.7vh;color:#6a7285}
 @keyframes qbIn{from{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.qr-big{animation:none}}
+
+/* QR 반 화면: 왼쪽 QR을 키우고 출석 보드는 오른쪽에 그대로(칸만 작아짐) */
+body.qr-half .s-main{grid-template-columns:minmax(0,44vw) minmax(0,1fr)}
+body.qr-half .qr-box{width:min(100%,38vh)}
+body.qr-half .qr-card p{font-size:2.4vh}
+body.qr-half .qr-card{flex:none}
+body.qr-half .eta{display:none}
+.qb-count{margin:.6vh 0 0;font-size:2.4vh;font-weight:800;color:var(--accent)}
+body.qr-big-on .welcome{z-index:1460}
+.qb-in{max-height:96vh;box-sizing:border-box}
+.qb-qr{width:min(70vh,86vw)}
+body.qr-big-on .snd{display:none}

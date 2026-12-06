@@ -711,20 +711,32 @@
       qrT = setTimeout(refreshQr, ms + 250);
     } catch (e) { qrT = setTimeout(refreshQr, 4000); }
   }
-  /* QR 크게 보기: 강의실 화면의 QR을 화면 가득. 바뀌는 QR이어도 그대로 따라 바뀐다 */
-  const qrBig = $('qrBig');
-  function qrBigSync() { if (qrBig.hidden) return; $('qrBigBox').innerHTML = $('qr').innerHTML; $('qrBigHint').textContent = $('qrHint').textContent; }
-  function qrBigOpen() { qrBig.hidden = false; qrBigSync(); }
-  function qrBigClose() { qrBig.hidden = true; $('qrBigBox').innerHTML = ''; }
+  /* QR 크기 3단계: 보통 → 반 화면(보드는 오른쪽에 그대로 보임) → 전체 화면 → 보통.
+     🔍 버튼·QR 카드 클릭·Q 키로 넘기고, Esc는 언제나 보통으로. 바뀌는 QR이어도 따라 바뀐다 */
+  const qrBig = $('qrBig'); let qrSize = 0;
+  function qrBigSync() {
+    if (qrBig.hidden) return;
+    $('qrBigBox').innerHTML = $('qr').innerHTML; $('qrBigHint').textContent = $('qrHint').textContent;
+    $('qrBigCount').textContent = `지금 ${$('count').textContent}${$('total').textContent && $('total').textContent !== '0' ? ' / ' + $('total').textContent : ''}${$('unit').textContent || '명 출석'}`;
+  }
+  function setQrSize(n) {
+    qrSize = (n + 3) % 3;
+    const half = qrSize === 1, full = qrSize === 2;
+    if (document.body.classList.contains('qr-half') !== half) { document.body.classList.toggle('qr-half', half); setTimeout(buildBoard, 30); }
+    qrBig.hidden = !full; document.body.classList.toggle('qr-big-on', full); if (full) qrBigSync(); else $('qrBigBox').innerHTML = '';
+    $('qrZoom').textContent = qrSize === 0 ? '🔍 크게' : '🔍 더 크게';
+    $('qrZoom').title = qrSize === 0 ? 'QR 크게 (보드는 오른쪽에 그대로) · Q' : '화면 가득 QR · Q';
+  }
   new MutationObserver(qrBigSync).observe($('qr'), { childList: true, subtree: true });
   new MutationObserver(qrBigSync).observe($('qrHint'), { childList: true, characterData: true, subtree: true });
-  $('qrZoom').addEventListener('click', e => { e.stopPropagation(); qrBigOpen(); });
-  document.querySelector('.qr-card').addEventListener('click', e => { if (!e.target.closest('button,a,input')) qrBigOpen(); });
-  qrBig.addEventListener('click', qrBigClose);
+  new MutationObserver(qrBigSync).observe($('count'), { childList: true, characterData: true, subtree: true });
+  $('qrZoom').addEventListener('click', e => { e.stopPropagation(); setQrSize(qrSize + 1); });
+  document.querySelector('.qr-card').addEventListener('click', e => { if (!e.target.closest('button,a,input')) setQrSize(qrSize + 1); });
+  qrBig.addEventListener('click', () => setQrSize(0));
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
-    if (e.key === 'Escape' && !qrBig.hidden) { qrBigClose(); e.stopPropagation(); }
-    else if ((e.key === 'q' || e.key === 'Q' || e.key === 'ㅂ') && !e.ctrlKey && !e.metaKey && !e.altKey) { qrBig.hidden ? qrBigOpen() : qrBigClose(); }
+    if (e.key === 'Escape' && qrSize) { setQrSize(0); e.stopPropagation(); }
+    else if ((e.key === 'q' || e.key === 'Q' || e.key === 'ㅂ') && !e.ctrlKey && !e.metaKey && !e.altKey) setQrSize(qrSize + 1);
   });
   let surveyN = 0;
   let pollNow = null;
