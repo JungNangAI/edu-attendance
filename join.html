@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/common.css?v=20261115c">
+<link rel="stylesheet" href="assets/common.css?v=20261229a">
 <style>
 body{background:var(--bg);min-height:100vh;min-height:100dvh}
 .head{background:var(--accent);color:var(--on-accent);padding:22px max(16px,env(safe-area-inset-left)) 46px;position:relative;overflow:hidden}
@@ -135,8 +135,8 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
       <div class="list" id="list" role="radiogroup" aria-label="내 이름 고르기"></div>
     </div>
     <div id="writeBox" hidden>
-      <div class="wfield"><label class="f" for="wDept">부서(소속)</label><input type="text" id="wDept" maxlength="60" autocomplete="off" placeholder="예: 기획예산과"><div class="chips" id="deptChips"></div></div>
-      <div class="wfield"><label class="f" for="wRank">직위(직급) <small class="opt">선택</small></label><input type="text" id="wRank" maxlength="30" autocomplete="off" placeholder="예: 주무관, 팀장 (안 써도 돼요)"></div>
+      <div class="wfield" id="wDeptField"><label class="f" for="wDept">부서(소속) <small class="opt" id="wDeptOpt" hidden>선택</small></label><input type="text" id="wDept" maxlength="60" autocomplete="off" placeholder="예: 기획예산과"><div class="chips" id="deptChips"></div></div>
+      <div class="wfield" id="wRankField"><label class="f" for="wRank">직급 <small class="opt" id="wRankOpt">선택</small></label><input type="text" id="wRank" maxlength="30" autocomplete="off" placeholder="예: 행정8급, 주무관 (안 써도 돼요)"></div>
       <div class="wfield"><label class="f" for="wName">이름</label><input type="text" id="wName" maxlength="40" autocomplete="name" placeholder="이름을 써 주세요"></div>
     </div>
     <div id="meBox" hidden><div class="me-card"><span id="meDept"></span><b id="meName"></b><small id="meAt"></small></div></div>
@@ -151,7 +151,7 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
 </main>
 <div class="bottom" id="bottom" hidden><div class="in"><button type="button" class="btn primary big" id="go" disabled>내 이름을 골라 주세요</button></div></div>
 <script src="config.js"></script>
-<script src="assets/common.js?v=20261206t"></script>
+<script src="assets/common.js?v=20261229a"></script>
 <script src="assets/sound.js?v=20261115n"></script>
 <script>
 (function(){
@@ -173,6 +173,7 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
 
   function apply(ev, assets){
     cfg = A.withDefaults(ev.config); roster = ev.roster || []; session = ev.session;
+    applyAsk();
     people = roster.concat((ev.extras || []).map(x => ({ ...x, rank: x.rank || '', extra: true })));
     const set = new Set([...(cfg.attend.depts || []), ...people.map(p => p.dept)].map(d => String(d || '').trim()).filter(Boolean));
     depts = [...set];
@@ -194,6 +195,17 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
       + (hits.length > shown.length ? `<p class="empty">${hits.length - shown.length}명 더 있어요. 이름을 더 입력해 주세요.</p>` : '')
       : `<p class="empty">찾는 이름이 없어요${canWrite() ? '. 아래 "명단에 없어요"를 눌러 주세요' : ''}</p>`;
   }
+  // 직접 쓰는 사람에게 받을 것: 행사마다 부서·직급을 꼭/원하는 사람만/받지 않기로 정한다
+  const ask = k => A.askOf(cfg, k);
+  function applyAsk(){
+    const d = ask('dept'), r = ask('rank');
+    $('wDeptField').hidden = d === 'off'; $('wDeptOpt').hidden = d !== 'opt';
+    $('wDept').placeholder = d === 'opt' ? '예: 기획예산과 (안 써도 돼요)' : '예: 기획예산과';
+    $('wRankField').hidden = r === 'off'; $('wRankOpt').hidden = r !== 'opt';
+    $('wRank').placeholder = r === 'opt' ? '예: 행정8급, 주무관 (안 써도 돼요)' : '예: 행정8급, 주무관';
+  }
+  const wDeptVal = () => ask('dept') === 'off' ? '' : $('wDept').value.trim();
+  const wRankVal = () => ask('rank') === 'off' ? '' : $('wRank').value.trim();
   function renderChips(){
     const q = $('wDept').value.trim().toLowerCase();
     const hits = depts.filter(d => d.toLowerCase().includes(q) && d.toLowerCase() !== q).slice(0, 8);
@@ -203,8 +215,13 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
     const go = $('go'); $('err').textContent = '';
     if (view === 'me') { go.disabled = false; go.textContent = `${meP.name} 님 퇴실하기`; return; }
     if (view === 'write') {
-      const n = $('wName').value.trim(), d = $('wDept').value.trim();
-      go.disabled = !(n && d); go.textContent = n && d ? `${n} 님으로 ${word()}` : '부서와 이름을 써 주세요'; return;
+      const n = $('wName').value.trim(), miss = [];
+      if (ask('dept') === 'must' && !wDeptVal()) miss.push('부서');
+      if (ask('rank') === 'must' && !wRankVal()) miss.push('직급');
+      if (!n) miss.push('이름');
+      const jong = w => (w.charCodeAt(w.length - 1) - 0xAC00) % 28 > 0;   // 받침이 있나
+      const last = miss[miss.length - 1], list = miss.length > 1 ? miss.slice(0, -1).join(', ') + (jong(miss[miss.length - 2]) ? '과 ' : '와 ') + last : last;
+      go.disabled = miss.length > 0; go.textContent = miss.length ? `${list}${jong(last) ? '을' : '를'} 써 주세요` : `${n} 님으로 ${word()}`; return;
     }
     const p = people.find(x => x.no === chosen);
     go.disabled = !p; go.textContent = p ? `${p.name} 님으로 ${word()}` : '내 이름을 골라 주세요';
@@ -222,6 +239,7 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
   $('q').addEventListener('input', e => renderList(e.target.value));
   $('list').addEventListener('change', e => { chosen = +e.target.value; updateGo(); });
   $('wName').addEventListener('input', updateGo);
+  $('wRank').addEventListener('input', updateGo);
   $('wDept').addEventListener('input', () => { renderChips(); updateGo(); });
   $('deptChips').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; $('wDept').value = b.dataset.d; renderChips(); updateGo(); $('wName').focus(); });
   $('swap').addEventListener('click', () => { if (view === 'pick') setView('write'); else { chosen = null; renderList(''); setView('pick'); } });
@@ -477,11 +495,11 @@ body{background:var(--bg);min-height:100vh;min-height:100dvh}
     try { Sound.configure('sfx'); Sound.unlock(); } catch (e) {}   // 누른 순간 소리 준비 (휴대폰은 효과음만)
     try {
       let r;
-      if (PREVIEW) r = { ...(write ? { no: 0, dept: $('wDept').value.trim(), rank: $('wRank').value.trim(), name: $('wName').value.trim() } : people.find(x => x.no === chosen)), status: 'ok', session: session.label, at: new Date().toISOString() };
+      if (PREVIEW) r = { ...(write ? { no: 0, dept: wDeptVal(), rank: wRankVal(), name: $('wName').value.trim() } : people.find(x => x.no === chosen)), status: 'ok', session: session.label, at: new Date().toISOString() };
       else if (legacy) r = await A.rpc('submit_attendance', { p_id: eventId, p_no: chosen });
       else {
-        const args = { p_id: eventId, p_no: write ? null : chosen, p_dept: write ? $('wDept').value : null, p_name: write ? $('wName').value : null, p_device: DEVICE, p_pass: pass };
-        const rank = write ? $('wRank').value.trim() : '';
+        const args = { p_id: eventId, p_no: write ? null : chosen, p_dept: write ? wDeptVal() : null, p_name: write ? $('wName').value : null, p_device: DEVICE, p_pass: pass };
+        const rank = write ? wRankVal() : '';
         if (rank) {   // 직위를 썼으면 새 함수로. 저장소가 아직 예전 것이면 직위 없이 그대로 출석
           try { r = await A.rpc('submit_attendance3', { ...args, p_rank: rank }); }
           catch (e2) { if (!A.noFn(e2)) throw e2; r = await A.rpc('submit_attendance2', args); }

@@ -14,8 +14,8 @@
     poll: { on: false, anon: true, max: '3', prepared: '' },
     lottery: false,   // 예전 설정(뽑기는 이제 언제나 쓸 수 있음)
     groups: { on: false },   // 조 편성
-    // 출석 방식: walkin 명단에 없는 사람도 받기 / one_phone 한 휴대폰 한 사람 / rotate_qr 30초마다 바뀌는 QR / depts 직접 쓸 때 보여 줄 부서 목록
-    attend: { walkin: false, one_phone: false, rotate_qr: false, depts: [], anon: false },
+    // 출석 방식: walkin 명단에 없는 사람도 받기 / one_phone 한 휴대폰 한 사람 / rotate_qr 30초마다 바뀌는 QR / depts 직접 쓸 때 보여 줄 부서 목록 / ask_dept·ask_rank 직접 쓰는 사람에게 부서·직급을 받을지(must 꼭 받기, opt 원하는 사람만, off 받지 않기)
+    attend: { walkin: false, one_phone: false, rotate_qr: false, depts: [], anon: false, ask_dept: 'must', ask_rank: 'opt' },
     screen: {
       theme: 'card', bg: '#f5f6fa', accent: '#212b46', bg_image: 'soft', characters: true, buddy: true, eta: true, motion: 'normal', sound: 'both', music: 'auto', checkout: 'off',
       texts: {
@@ -62,6 +62,8 @@
     }
     return out;
   }
+  // 직접 쓰는 사람에게 받을 것. 예전 행사(값 없음)는 부서 꼭·직급 원하는 사람만
+  const askOf = (cfg, k) => { const v = cfg && cfg.attend && cfg.attend['ask_' + k]; return ['must', 'opt', 'off'].includes(v) ? v : (k === 'dept' ? 'must' : 'opt'); };
   const withDefaults = c => merge(DEFAULT_CONFIG, c || {});
 
   /* 한 줄 답에서 많이 나온 말 뽑기(AI 없이): 두 사람 이상이 쓴 말토막 중 가장 긴 것을 고르고, 끝의 조사와 뻔한 말은 뺀다.
@@ -152,16 +154,20 @@
     admin: siteBase() + 'admin.html?e=' + id + '#k=' + token,
     cert: siteBase() + 'cert.html?e=' + id
   });
-  // 관리 열쇠: 주소 #k= 로 받으면 이 탭에 기억하고 주소창에서는 지운다(화면에 띄워도 안 보이게)
+  // 관리 열쇠: 주소 #k= 로 받으면 이 브라우저에 기억하고 주소창에서는 지운다(화면에 띄워도 안 보이게).
+  // 주소창에서 지워진 주소를 즐겨찾기해도 다음에 관리 화면으로 열리도록 탭(sessionStorage)뿐 아니라 브라우저(localStorage)에도 둔다
   function takeToken(id) {
     const k = hashParam('k');
     const store = 'k:' + id;
     if (k) {
       try { sessionStorage.setItem(store, k); } catch (e) {}
+      try { localStorage.setItem(store, k); } catch (e) {}
       history.replaceState(null, '', location.pathname + location.search);
       return k;
     }
-    try { return sessionStorage.getItem(store) || myEvents().find(x => x.id === id)?.token || null; } catch (e) { return null; }
+    try { const s = sessionStorage.getItem(store); if (s) return s; } catch (e) {}
+    try { const l = localStorage.getItem(store); if (l) return l; } catch (e) {}
+    try { return myEvents().find(x => x.id === id)?.token || null; } catch (e) { return null; }
   }
 
   /* ---------- 휴대폰 출석표: 이 브라우저만 아는 무작위 값 (한 휴대폰 한 사람, 입실·퇴실 짝 맞추기) ---------- */
@@ -342,7 +348,7 @@
   }
 
   window.App = {
-    CFG, ready: !!(CFG.supabaseUrl && CFG.supabaseKey), DEFAULT_CONFIG, DEFAULT_SURVEY, THEMES, PALETTES, withDefaults, merge, keyPhrases, similar,
+    askOf, CFG, ready: !!(CFG.supabaseUrl && CFG.supabaseKey), DEFAULT_CONFIG, DEFAULT_SURVEY, THEMES, PALETTES, withDefaults, merge, keyPhrases, similar,
     orgLabel: c => [c && c.org, c && c.team].map(x => String(x || '').trim()).filter(Boolean).filter((x, i, a) => !(i && a[0].includes(x))).join(' '),
     rpc, RpcError, noFn, query, hashParam, links, siteBase, takeToken, deviceId, myEvents, rememberEvent, forgetEvent,
     esc, josa, hhmm, ymd, shortDate, applyColors, contrast, mix, lum,

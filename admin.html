@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="assets/common.css?v=20261115c">
-<link rel="stylesheet" href="assets/admin.css?v=20261203a">
+<link rel="stylesheet" href="assets/common.css?v=20261229a">
+<link rel="stylesheet" href="assets/admin.css?v=20261229a">
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -60,8 +60,15 @@
         <p class="hint">휴대폰으로 QR을 찍으면 바로 <b>'참석자 1, 2, 3…'</b>으로 출석돼요. 몇 명 왔는지와 질문 받기·워드클라우드만 필요할 때 좋아요. 같은 휴대폰은 한 번만 세요. 엑셀에는 이름 없이 인원과 시각만 남아요.</p>
       </div>
       <div class="attend-box" id="walkinBox">
-        <label class="check"><input type="checkbox" data-k="attend.walkin"> 명단에 없는 사람도 출석 받기 (휴대폰에서 부서·이름을 직접 써요)</label>
+        <label class="check"><input type="checkbox" data-k="attend.walkin"> 명단에 없는 사람도 출석 받기 (휴대폰에서 직접 써요)</label>
         <p class="hint">명단을 올리고 켜면 <b>명단 + 갑자기 온 사람</b>을 함께 받고, 명단 없이 이것만 켜면 <b>오는 대로 받는 방명록</b>이 돼요. 직접 쓴 사람은 엑셀에 '추가'로 표시돼요.</p>
+        <div class="ask-box" id="askBox" hidden>
+          <b class="ask-title">직접 쓰는 사람에게 받을 것</b>
+          <div class="ask-row"><label for="askDept">부서</label><select id="askDept" data-k="attend.ask_dept"><option value="must">꼭 받기</option><option value="opt">원하는 사람만</option><option value="off">받지 않기</option></select></div>
+          <div class="ask-row"><label for="askRank">직급</label><select id="askRank" data-k="attend.ask_rank"><option value="must">꼭 받기</option><option value="opt">원하는 사람만</option><option value="off">받지 않기</option></select></div>
+          <div class="ask-row"><label>이름</label><span class="ask-fixed">늘 꼭 받아요</span></div>
+          <p class="hint" id="askNote"></p>
+        </div>
         <div class="field" id="deptsBox" hidden><label class="f" for="depts">부서 목록 (선택)</label><textarea id="depts" rows="3" style="min-height:76px" placeholder="한 줄에 하나씩 써 주세요&#10;기획예산과&#10;스마트정보과"></textarea>
           <p class="hint">직접 쓰는 사람이 부서를 눌러 고를 수 있게 보여 줘요. 비워 두면 명단에 있는 부서가 나와요.</p></div>
       </div>
@@ -279,8 +286,8 @@
 <script src="config.js"></script>
 <script src="assets/qrcode.js?v=20261115"></script>
 <script src="assets/xlsx.full.min.js?v=20261115"></script>
-<script src="assets/common.js?v=20261206t"></script>
+<script src="assets/common.js?v=20261229a"></script>
 <script src="assets/cert.js?v=20261206a"></script>
-<script src="assets/admin.js?v=20261206t"></script>
+<script src="assets/admin.js?v=20261229a"></script>
 </body>
 </html>

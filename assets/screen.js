@@ -689,7 +689,7 @@
   function qrHint() {
     const h = cfg.screen.texts.qr_hint || '';
     if (cfg.attend && cfg.attend.anon && h === A.DEFAULT_CONFIG.screen.texts.qr_hint) return '휴대폰 카메라로 QR만 찍으면\n출석 끝! (이름 없이)';
-    return !roster.length && h === A.DEFAULT_CONFIG.screen.texts.qr_hint ? '휴대폰 카메라로 QR을 찍고\n부서와 이름을 쓰세요' : h;
+    return !roster.length && h === A.DEFAULT_CONFIG.screen.texts.qr_hint ? (A.askOf(cfg, 'dept') === 'off' ? '휴대폰 카메라로 QR을 찍고\n이름을 쓰세요' : '휴대폰 카메라로 QR을 찍고\n부서와 이름을 쓰세요') : h;
   }
   /* QR: 보통은 그대로, '바뀌는 QR'이면 30초마다 암호를 새로 받아 다시 그린다(담당자용 화면만) */
   let qrT = 0, qrCode = null;
@@ -702,7 +702,7 @@
     timer.hidden = !rot || !isAdmin;
     if (!rot) { qrCode = null; $('qr').innerHTML = A.qrSvg(base); $('qr').title = base; return; }
     $('qr').title = '';
-    if (!isAdmin) { qrCode = null; $('qr').innerHTML = '<div class="qr-lock"><b>QR은 담당자용 화면에서만 보여요</b><span>바뀌는 QR을 쓰는 행사예요. 관리 링크로 연 강의실 화면을 띄워 주세요.</span></div>'; return; }
+    if (!isAdmin) { qrCode = null; $('qr').innerHTML = '<div class="qr-lock"><b>QR은 담당자용 화면에서만 보여요</b><span>바뀌는 QR을 쓰는 행사예요. 이 PC에서 관리용 링크(행사를 만들 때 받은 긴 주소)를 한 번 열어 주세요. 그 뒤에는 즐겨찾기로 열어도 QR이 나와요.</span></div>'; return; }
     try {
       const r = await A.rpc('get_qr', { p_id: eventId, p_token: token });
       if (r.code !== qrCode) { qrCode = r.code; $('qr').innerHTML = A.qrSvg(base + '&c=' + r.code); }

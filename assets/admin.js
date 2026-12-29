@@ -46,7 +46,10 @@
   function syncAttendUi() {
     const an = anonEv();
     if (an && !state.config.attend.walkin) state.config.attend.walkin = true;   // 이름 없이 받기 = 명단 없이 받기
-    $('deptsBox').hidden = !walkin() || an; $('walkinBox').hidden = an; $('rosterArea').hidden = an;
+    const ad = A.askOf(state.config, 'dept'), ar = A.askOf(state.config, 'rank');
+    $('askBox').hidden = !walkin() || an;
+    $('askNote').textContent = ad === 'off' ? '부서를 받지 않으면 이름이 같은 사람을 구분할 수 없어요. 같은 이름이 또 오면 이미 출석한 것으로 나와요.' : ad === 'opt' ? '부서를 비우고 낸 사람끼리는 이름이 같으면 구분할 수 없어요.' : '';
+    $('deptsBox').hidden = !walkin() || an || ad === 'off'; $('walkinBox').hidden = an; $('rosterArea').hidden = an;
   }
   $('depts').addEventListener('input', e => {
     e.stopPropagation();
@@ -66,6 +69,7 @@
     if (/^screen\.(bg|accent)$/.test(k)) { if (!/^#[0-9a-f]{6}$/i.test(v)) return; $$(`[data-k="${k}"]`).forEach(x => { if (x !== el) x.value = v; }); }
     setK(state.config, k, v);
     if (k === 'cert.title') $('kind').value = ['위촉장', '수료증', '감사장', '임명장', '표창장'].includes(v) ? v : '';
+    if (/^attend\.ask_/.test(k)) syncAttendUi();
     touch(k);
   }
   document.addEventListener('input', onField);
@@ -119,9 +123,11 @@
     showStep(Math.min(5, step + 1));
   };
   const keepDays = () => [10, 30, 60, 90].includes(+state.config.keep_days) ? +state.config.keep_days : 10;
+  const ASK_WORD = { must: '꼭 받기', opt: '원하는 사람만', off: '받지 않기' };
   function renderSummary() {
     const c = state.config, items = [
       ['행사', c.title || '(없음)'], ['명단', anonEv() ? '이름 없이 받기(익명)' : state.roster.length ? state.roster.length + '명' + (walkin() ? ' + 명단에 없는 사람도 받기' : '') : (walkin() ? '명단 없이 오는 대로 받기' : '0명')],
+      ...(walkin() && !anonEv() ? [['직접 쓸 때 받는 것', ['부서 ' + ASK_WORD[A.askOf(c, 'dept')], '직급 ' + ASK_WORD[A.askOf(c, 'rank')], '이름 꼭 받기'].join(' · ')]] : []),
       ['출석 방식', [c.attend.one_phone ? '한 휴대폰 한 사람' : '휴대폰 제한 없음', c.attend.rotate_qr ? '30초마다 바뀌는 QR' : '', c.screen.checkout === 'on' ? '퇴실 체크' : ''].filter(Boolean).join(' · ')],
       ['테마', (A.THEMES[c.screen.theme] || {}).label],
       ['증서', c.cert.enabled ? `${c.cert.title} · ${c.cert.only_attendees === 'pass' ? '이수한 사람만' : c.cert.only_attendees === 'inout' ? '입실·퇴실 모두 한 사람만' : c.cert.only_attendees ? '출석한 사람만' : '누구나'}` : '쓰지 않음']
@@ -499,7 +505,7 @@
     x.fillStyle = paperInk; x.font = `800 64px ${FB}`; x.fillText('QR을 찍어 출석해 주세요', W / 2, 1410);
     x.fillStyle = '#1b2133';
     x.font = `500 38px ${FB}`; x.globalAlpha = .8;
-    x.fillText(state.roster.length ? '휴대폰 카메라로 찍고 → 내 이름을 고르고 → 제출' : '휴대폰 카메라로 찍고 → 부서·이름을 쓰고 → 제출', W / 2, 1490);
+    x.fillText(state.roster.length ? '휴대폰 카메라로 찍고 → 내 이름을 고르고 → 제출' : (A.askOf(cf, 'dept') === 'off' ? '휴대폰 카메라로 찍고 → 이름을 쓰고 → 제출' : '휴대폰 카메라로 찍고 → 부서·이름을 쓰고 → 제출'), W / 2, 1490);
     x.globalAlpha = .6; x.font = `500 30px ${FB}`; x.fillText(A.orgLabel(cf) || '', W / 2, 1650);
     return c.toDataURL('image/png');
   }
