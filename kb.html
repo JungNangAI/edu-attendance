@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>업무사전 의견함</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/common.css?v=20261229a">
+<style>
+body{background:#f2f7ff}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.top{background:linear-gradient(150deg,#0B2A5B 0%,#0055B8 58%,#3E8BE0 100%);color:#fff;padding:30px 0 34px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--tri)}
+.top .slogan{height:28px;display:block;margin-bottom:14px}
+.top .eb{display:inline-block;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px}
+.top h1{font-size:clamp(26px,4.4vw,38px);margin:10px 0 6px;font-weight:800;letter-spacing:-.02em}
+.top h1 em{font-style:normal;color:#FFD43B}
+.top p{margin:0;color:rgba(255,255,255,.85);font-size:15px}
+.box{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 20px rgba(11,42,91,.08);margin-top:18px}
+.box h2{font-size:18px;font-weight:800;margin:0 0 6px}
+.box .sub{font-size:13.5px;color:#5d6377;margin:0 0 14px;line-height:1.6}
+.gate{display:flex;gap:10px;flex-wrap:wrap}
+.gate input{flex:1;min-width:200px}
+.gate .btn{background:#0055B8;color:#fff}
+code{background:#eef3fb;border-radius:6px;padding:2px 6px;font-size:13px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #cfdcf0;background:#fff;color:#33405c;border-radius:99px;padding:8px 14px;cursor:pointer}
+.seg button b{font-variant-numeric:tabular-nums;margin-left:4px;color:#0055B8}
+.seg button[aria-pressed="true"]{background:#0B2A5B;border-color:#0B2A5B;color:#fff}
+.seg button[aria-pressed="true"] b{color:#FFD43B}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tools input[type=search]{flex:1;min-width:180px}
+.tools .btn{min-height:42px;padding:9px 14px;font-size:14px}
+.tools .btn.go{background:#0055B8;color:#fff}
+.item{--c:#9E1C84;background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 4px 14px rgba(11,42,91,.07);margin-top:14px;border-left:6px solid var(--c)}
+.item[data-s="doing"]{--c:#B45309}.item[data-s="done"]{--c:#106A3A}.item[data-s="skip"]{--c:#94a3b8}
+.item .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#5d6377}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#f7e1f2;color:#9E1C84}
+.tag.req{background:#e3f1e8;color:#106A3A}
+.tag.st{background:#eef0f4;color:#475569}
+.item h3{font-size:16.5px;font-weight:800;margin:8px 0 2px}
+.item h3 a{color:#0B2A5B;text-decoration:underline;text-underline-offset:3px}
+.item .asof{font-size:12.5px;color:#7a7f92}
+.item .body{white-space:pre-wrap;word-break:break-word;background:#f6f9ff;border-radius:12px;padding:12px 14px;margin:10px 0 12px;font-size:15px;line-height:1.65}
+.item label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.item label small{font-weight:400;color:#7a7f92}
+.item textarea{min-height:58px;font-size:14.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.acts button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:8px 13px;border:1.5px solid #cfdcf0;background:#fff;color:#33405c;cursor:pointer}
+.acts button.on{background:var(--c);border-color:var(--c);color:#fff}
+.acts button.del{margin-left:auto;border-color:transparent;color:#a3262a;font-weight:600}
+.acts button:disabled{opacity:.5;cursor:default}
+.empty{color:#7a7f92;font-size:14.5px;padding:34px 0;text-align:center}
+.err{background:#fde7e7;color:#a3262a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+.how{font-size:13.5px;color:#4a5270;line-height:1.75;margin:12px 0 0;padding-left:18px}
+.foot2{text-align:center;font-size:13px;color:#7a7f92;padding:30px 0 40px}
+@media print{.top,.tools,.acts,.gate,.seg,.no-print{display:none}body{background:#fff}.item{box-shadow:none;border:1px solid #dde6f3;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img class="slogan" src="assets/defaults/jungnang_slogan_white.png" alt="나의 자랑 우리 중랑">
+  <span class="eb">살아있는 업무사전 · 담당자용</span>
+  <h1>업무사전 <em>의견함</em></h1>
+  <p id="lead">직원이 카드에서 보낸 의견을 모아 보고, 처리한 것을 표시해요.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="box" id="gateBox">
+    <h2>의견함 열쇠를 넣어 주세요</h2>
+    <p class="sub">의견 원문은 담당자만 봐요. 열쇠는 Supabase의 SQL Editor에서 <code>select value from app_settings where key = 'kb_key';</code> 를 실행하면 나와요. 한 번 넣으면 이 브라우저가 기억해요.</p>
+    <form class="gate" id="gate"><input type="password" id="key" autocomplete="off" placeholder="의견함 열쇠" aria-label="의견함 열쇠"><button class="btn" type="submit">열기</button></form>
+    <div class="err" id="gateErr" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="box">
+      <div class="seg" id="seg" role="group" aria-label="상태로 골라 보기"></div>
+      <div class="tools no-print">
+        <input type="search" id="find" placeholder="카드 이름·의견 내용으로 찾기" aria-label="찾기">
+        <button class="btn go" type="button" id="copyNew">📋 보이는 의견 모두 복사</button>
+        <button class="btn ghost" type="button" id="csv">📥 엑셀(CSV)</button>
+        <button class="btn ghost" type="button" id="reload">새로고침</button>
+        <button class="btn ghost" type="button" id="lock">잠그기</button>
+      </div>
+      <ol class="how no-print">
+        <li><b>복사</b>한 의견을 Claude 대화에 붙여넣으면, 법령·조례 원문과 대조해 카드를 고쳐요.</li>
+        <li>고친 뒤 <b>반영함</b>을 누르고, 무엇을 고쳤는지 메모에 한 줄 적어요. 이 메모는 성과 화면 “이렇게 고쳤어요”에 공개돼요.</li>
+        <li>확인해 보니 카드가 맞았으면 <b>반영 안 함</b>, 담당부서에 묻는 중이면 <b>확인 중</b>으로 두세요.</li>
+      </ol>
+    </section>
+    <div id="list"></div>
+  </div>
+</main>
+<footer class="foot2">중랑AI혁신팀 · <a href="stats.html#kb">업무사전 성과</a> · <a href="https://jungnangai.github.io/JungnangAI/">살아있는 업무사전</a></footer>
+
+<script src="config.js"></script>
+<script src="assets/common.js?v=20261229a"></script>
+<script>
+(function(){
+  const A = window.App, $ = id => document.getElementById(id);
+  const LS = 'kb_inbox_key';
+  const ST = [['new', '새 의견'], ['doing', '확인 중'], ['done', '반영함'], ['skip', '반영 안 함']];
+  const stName = Object.fromEntries(ST);
+  const when = s => new Date(s).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  let key = '', rows = [], filter = 'new';
+
+  function saved() { try { return localStorage.getItem(LS) || ''; } catch (e) { return ''; } }
+  function remember(k) { try { k ? localStorage.setItem(LS, k) : localStorage.removeItem(LS); } catch (e) {} }
+
+  async function open(k, quiet) {
+    try { rows = await A.rpc('kb_admin_list', { p_key: k }); }
+    catch (e) {
+      if (!quiet) { $('gateErr').hidden = false; $('gateErr').textContent = A.noFn(e) ? '저장소에 supabase/kb_feedback.sql을 아직 실행하지 않았어요.' : (e.message || '열지 못했어요.'); }
+      if (quiet && !/열쇠/.test(e.message || '')) { $('gateErr').hidden = false; $('gateErr').textContent = e.message || '불러오지 못했어요.'; }
+      if (/열쇠/.test(e.message || '')) remember('');
+      return false;
+    }
+    key = k; remember(k);
+    $('gateBox').hidden = true; $('app').hidden = false; $('gateErr').hidden = true;
+    if (!rows.some(r => r.status === 'new') && filter === 'new') filter = rows.some(r => r.status === 'doing') ? 'doing' : 'all';
+    render(); return true;
+  }
+
+  function shown() {
+    const q = $('find').value.trim().toLowerCase();
+    return rows.filter(r => (filter === 'all' || r.status === filter) && (!q || (r.card + ' ' + r.body + ' ' + r.note).toLowerCase().includes(q)));
+  }
+  function render() {
+    const n = s => rows.filter(r => r.status === s).length;
+    $('seg').innerHTML = ST.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${t}<b>${n(k)}</b></button>`).join('') +
+      `<button type="button" data-f="all" aria-pressed="${filter === 'all'}">전체<b>${rows.length}</b></button>`;
+    $('lead').textContent = rows.length ? `받은 의견 ${rows.length}건 · 새 의견 ${n('new')}건 · 반영함 ${n('done')}건` : '아직 받은 의견이 없어요.';
+    const list = shown();
+    $('list').innerHTML = list.length ? list.map(item).join('') : `<div class="box empty">${rows.length ? '여기에 해당하는 의견이 없어요.' : '아직 받은 의견이 없어요. 업무사전 카드 아래 “틀린 곳이 있나요? 알려주기”로 보낸 의견이 여기에 쌓여요.'}</div>`;
+  }
+  function item(r) {
+    const title = r.card || (r.kind === 'request' ? '(새 내용 요청)' : '(사이트 전체)');
+    return `<article class="item" data-id="${r.id}" data-s="${r.status}">
+      <div class="hd"><span class="tag ${r.kind === 'request' ? 'req' : ''}">${r.kind === 'request' ? '새 내용 요청' : '틀린 곳'}</span><span class="tag st">${stName[r.status] || r.status}</span><span>${when(r.at)} 받음</span>${r.handled ? `<span>· ${when(r.handled)} 처리</span>` : ''}</div>
+      <h3>${r.link ? `<a href="${A.esc(r.link)}" target="_blank" rel="noopener">${A.esc(title)} ↗</a>` : A.esc(title)}</h3>
+      ${r.asof ? `<div class="asof">보낼 때 카드 기준 · ${A.esc(r.asof)}</div>` : ''}
+      <div class="body">${A.esc(r.body)}</div>
+      <label for="n${r.id}">처리 메모 <small>무엇을 고쳤는지 한 줄. ‘반영함’이면 성과 화면에 공개돼요(보낸 사람·의견 원문은 적지 마세요)</small></label>
+      <textarea id="n${r.id}" maxlength="500" placeholder="예: 조례 별표5 기준으로 경조사 휴가 일수를 고쳤어요.">${A.esc(r.note || '')}</textarea>
+      <div class="acts">${ST.map(([k, t]) => `<button type="button" data-set="${k}" class="${r.status === k ? 'on' : ''}">${t}</button>`).join('')}
+        <button type="button" data-save>메모만 저장</button><button type="button" class="del" data-del>지우기</button></div>
+    </article>`;
+  }
+
+  async function set(id, status, btn) {
+    const el = document.querySelector(`.item[data-id="${id}"]`), note = el.querySelector('textarea').value;
+    el.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
+      await A.rpc('kb_admin_set', { p_key: key, p_id: id, p_status: status, p_note: note });
+      const r = rows.find(x => x.id === id); const was = r.status; r.status = status; r.note = note.trim().slice(0, 500);
+      r.handled = (status === 'done' || status === 'skip') ? (was === status && r.handled ? r.handled : new Date().toISOString()) : null;
+      A.toast(was === status ? '메모를 저장했어요' : `‘${stName[status]}’으로 옮겼어요`, 'ok');
+      render();
+    } catch (e) { A.toast(e.message || '저장하지 못했어요', 'bad'); el.querySelectorAll('button').forEach(b => b.disabled = false); }
+  }
+
+  function textOf(list) {
+    return list.map((r, i) => `[의견 ${i + 1}] ${r.kind === 'request' ? '새 내용 요청' : '틀린 곳'} · ${when(r.at)}\n카드: ${r.card || '-'}\n카드 기준: ${r.asof || '-'}\n링크: ${r.link || '-'}\n의견: ${r.body}`).join('\n\n');
+  }
+  async function copyAll() {
+    const list = shown(); if (!list.length) { A.toast('복사할 의견이 없어요'); return; }
+    const txt = `살아있는 업무사전에 들어온 의견 ${list.length}건이야. 카드마다 현행 법령·조례 원문과 대조해서, 고칠 것과 고치지 않을 것을 나누고 카드를 고쳐 줘.\n\n` + textOf(list);
+    try { await navigator.clipboard.writeText(txt); A.toast(`의견 ${list.length}건을 복사했어요. Claude 대화에 붙여넣으세요`, 'ok'); }
+    catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); A.toast(`의견 ${list.length}건을 복사했어요`, 'ok'); } catch (_) { A.toast('복사하지 못했어요', 'bad'); } ta.remove(); }
+  }
+  function csv() {
+    const H = ['받은 때', '종류', '상태', '카드', '카드 기준', '의견', '처리 메모', '처리한 때', '링크'];
+    const q = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const lines = [H.join(',')].concat(shown().map(r => [when(r.at), r.kind === 'request' ? '새 내용 요청' : '틀린 곳', stName[r.status] || r.status, r.card, r.asof, r.body, r.note, r.handled ? when(r.handled) : '', r.link].map(q).join(',')));
+    const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `업무사전_의견함_${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $('gate').addEventListener('submit', e => { e.preventDefault(); const k = $('key').value.trim(); if (k) open(k, false); });
+  $('seg').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+  $('find').addEventListener('input', render);
+  $('copyNew').onclick = copyAll; $('csv').onclick = csv;
+  $('reload').onclick = () => open(key, true).then(ok => ok && A.toast('새로 불러왔어요'));
+  $('lock').onclick = () => { remember(''); key = ''; rows = []; $('app').hidden = true; $('gateBox').hidden = false; $('key').value = ''; };
+  $('list').addEventListener('click', async e => {
+    const el = e.target.closest('.item'); if (!el) return; const id = +el.dataset.id;
+    const s = e.target.closest('[data-set]'); if (s) return set(id, s.dataset.set);
+    if (e.target.closest('[data-save]')) return set(id, rows.find(x => x.id === id).status);
+    if (e.target.closest('[data-del]')) {
+      const ok = await A.dialog({ title: '이 의견을 지울까요?', message: '장난 글·잘못 온 글을 지울 때 쓰세요. 지우면 되돌릴 수 없고, 성과 숫자에서도 빠져요.', ok: '지우기', danger: true });
+      if (!ok) return;
+      try { await A.rpc('kb_admin_delete', { p_key: key, p_id: id }); rows = rows.filter(x => x.id !== id); render(); A.toast('지웠어요', 'ok'); }
+      catch (err) { A.toast(err.message || '지우지 못했어요', 'bad'); }
+    }
+  });
+
+  // 주소 끝에 #k=열쇠 를 붙여 열면 바로 들어간다(열쇠는 주소에서 지운다)
+  const hk = A.hashParam('k');
+  if (hk) { try { history.replaceState(null, '', location.pathname); } catch (e) {} open(hk, false); }
+  else if (saved()) open(saved(), true);
+})();
+</script>
+</body>
+</html>

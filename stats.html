@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>모아주임 성과</title>
+<title>모아주임·업무사전 성과</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
@@ -67,20 +67,60 @@ body{background:#f7f4ff}
 .kbtn[aria-expanded="true"] .more{color:#5d6377}
 #saveTbl td.n b{color:#9E1C84}
 #saveTbl tfoot td{font-weight:800;border-top:2px solid #e5def8;background:#faf8ff}
+/* ── 두 축: 모아주임 / 살아있는 업무사전 ── */
+.tabs{display:inline-flex;gap:4px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:4px;margin-bottom:16px}
+.tabs button{font:inherit;font-size:14.5px;font-weight:700;color:rgba(255,255,255,.86);background:none;border:0;border-radius:99px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:#fff;color:#22124F}
+.tabs button:focus-visible{outline:3px solid #FFD43B;outline-offset:2px}
+body.kb{background:#f2f7ff}
+body.kb .top{background:linear-gradient(150deg,#0B2A5B 0%,#0055B8 58%,#3E8BE0 100%)}
+body.kb .tabs button[aria-selected="true"]{color:#0B2A5B}
+body.kb .kpi{box-shadow:0 10px 30px rgba(11,42,91,.12)}
+body.kb .card{box-shadow:0 6px 20px rgba(11,42,91,.08)}
+body.kb .bar i{background:linear-gradient(180deg,#4C97EC,#0055B8)} body.kb .bar i b{color:#0B2A5B}
+body.kb .bars{border-bottom-color:#dfeaf9} body.kb .ft .tr{background:#e8f0fb}
+body.kb .vk div{background:#EEF5FF} body.kb .vk b{color:#0055B8}
+body.kb .tbl th{background:#eaf2fd;color:#0B2A5B} body.kb .tbl td{border-bottom-color:#e9f0fa}
+.ft.wide{grid-template-columns:minmax(120px,1.1fr) 1fr 48px}
+.ft.wide .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.kbgo a{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px;text-decoration:none;border-radius:10px;padding:10px 16px;background:#0055B8;color:#fff}
+.kbgo a.ghost{background:#fff;color:#0055B8;border:1.5px solid #bcd4f3}
+.fixlist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.fixlist li{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid #e9f0fa;font-size:14px}
+.fixlist li:last-child{border-bottom:0}
+.fixlist time{color:#7a7f92;font-variant-numeric:tabular-nums}
+.fixlist b{display:block}
+.fixlist span{color:#4a5270}
+@media (max-width:820px){.tabs button{font-size:13.5px;padding:7px 12px}.fixlist li{grid-template-columns:1fr;gap:2px}
+  .ft.wide{grid-template-columns:1fr 64px;row-gap:4px}.ft.wide .t{grid-column:1/-1;white-space:normal}}
+@media print{.tabs{display:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div>
     <img class="slogan" src="assets/defaults/jungnang_slogan_white.png" alt="나의 자랑 우리 중랑">
-    <span class="eb">행정AX ③ · 성과 기록</span>
-    <h1>모아주임 <em>성과</em></h1>
-    <p id="period">불러오는 중…</p>
+    <div class="tabs" role="tablist" aria-label="성과를 볼 서비스">
+      <button type="button" role="tab" id="tabMoa" data-tab="moa" aria-selected="true" aria-controls="paneMoa">모아주임</button>
+      <button type="button" role="tab" id="tabKb" data-tab="kb" aria-selected="false" aria-controls="paneKb">살아있는 업무사전</button>
+    </div>
+    <div id="headMoa">
+      <span class="eb">행정AX ③ · 성과 기록</span>
+      <h1>모아주임 <em>성과</em></h1>
+      <p id="period">불러오는 중…</p>
+    </div>
+    <div id="headKb" hidden>
+      <span class="eb">신규 공무원 실무 안내 · 성과 기록</span>
+      <h1>살아있는 업무사전 <em>성과</em></h1>
+      <p id="kbPeriod">불러오는 중…</p>
+    </div>
   </div>
-  <img class="cast" src="assets/defaults/moajuim.png?v=20261203" alt="">
+  <img class="cast" id="castMoa" src="assets/defaults/moajuim.png?v=20261203" alt="">
 </div></header>
 
 <main class="wrap">
+ <div id="paneMoa" role="tabpanel" aria-labelledby="tabMoa">
   <section class="kpis">
     <div class="kpi" style="--c:#5420C4"><div class="k">운영한 행사</div><div class="v"><span id="kEvents">–</span><small>건</small></div><div class="d">출석 5명 이상인 행사</div></div>
     <div class="kpi" style="--c:#106A3A"><div class="k">출석 연인원</div><div class="v"><span id="kAttend">–</span><small>명</small></div><div class="d">회차마다 출석한 사람을 모두 더한 수</div></div>
@@ -128,8 +168,41 @@ body{background:#f7f4ff}
     <p class="sub">운영한 행사(출석 5명 이상) 기준</p>
     <div id="byOrg"></div>
   </section>
+ </div>
+
+ <div id="paneKb" role="tabpanel" aria-labelledby="tabKb" hidden>
+  <section class="kpis">
+    <div class="kpi" style="--c:#0055B8"><div class="k">누적 방문</div><div class="v"><span id="bVisits">–</span><small>회</small></div><div class="d" id="bVisitsD">하루에 한 브라우저를 한 번만 세요</div></div>
+    <div class="kpi" style="--c:#9E1C84"><div class="k">받은 의견</div><div class="v"><span id="bFb">–</span><small>건</small></div><div class="d" id="bFbD">직원이 카드에서 보낸 의견</div></div>
+    <div class="kpi" style="--c:#106A3A"><div class="k">반영한 의견</div><div class="v"><span id="bDone">–</span><small>건</small></div><div class="d" id="bDoneD">확인해서 카드를 고친 의견</div></div>
+    <div class="kpi" style="--c:#B45309"><div class="k">관리 중인 카드</div><div class="v"><span id="bCards">–</span><small>장</small></div><div class="d" id="bCardsD">법령·조례를 매주 점검해요</div></div>
+  </section>
+  <div id="kbErr" class="err" hidden></div>
+
+  <section class="grid2">
+    <div class="card"><h2>사이트 방문</h2><p class="sub">최근 날짜별 방문. 이름·기기 정보는 저장하지 않아요.</p><div id="bDaily"></div></div>
+    <div class="card"><h2>정확성 관리</h2><p class="sub" id="bMetaSub">카드마다 믿을 수 있는 정도를 도장으로 표시해요.</p><div id="bMeta" class="feat"></div>
+      <div class="kbgo no-print"><a href="https://jungnangai.github.io/JungnangAI/" target="_blank" rel="noopener">살아있는 업무사전 열기 ↗</a><a class="ghost" href="kb.html">의견함(담당자)</a></div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>많이 본 카드</h2><p class="sub">카드를 펼쳐 본 수(브라우저마다 카드별 하루 한 번)</p><div id="bTop" class="feat"></div></div>
+    <div class="card"><h2>의견이 많이 온 카드</h2><p class="sub">틀린 곳을 알려 준 의견 수 · 괄호는 반영한 수</p><div id="bTopFb" class="feat"></div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>이렇게 고쳤어요</h2>
+    <p class="sub">직원 의견을 확인해 카드에 반영한 기록이에요. 의견 원문과 보낸 사람은 공개하지 않아요.</p>
+    <div id="bFixed"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>월별 의견</h2><p class="sub">막대는 받은 의견, 괄호는 반영한 수</p><div id="bMonthly"></div></div>
+    <div class="card"><h2>산정 기준</h2><div class="basis" id="bBasis" style="margin-top:6px"></div></div>
+  </section>
+ </div>
 </main>
-<footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a></footer>
+<footer class="foot2">중랑AI혁신팀 · <a href="./">모아주임 첫 화면</a> · <a href="https://jungnangai.github.io/JungnangAI/">살아있는 업무사전</a></footer>
 
 <script src="config.js"></script>
 <script src="assets/common.js?v=20261229a"></script>
@@ -243,6 +316,106 @@ body{background:#f7f4ff}
   loadDetail();
   load();
   loadVisits();
+})();
+</script>
+<script>
+/* ── 살아있는 업무사전 축: 방문·의견·정확성 (kb_public_stats) ── */
+(function(){
+  const A = window.App, $ = id => document.getElementById(id);
+  const KB_SITE = 'https://jungnangai.github.io/JungnangAI/';
+  const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+  const md = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }); };
+  const ymdDot = s => s ? String(s).slice(0, 10).replace(/-/g, '. ') + '.' : '–';
+  const empty = t => `<div class="empty">${t}</div>`;
+  let loaded = false;
+
+  function setTab(tab, push) {
+    const kb = tab === 'kb';
+    document.body.classList.toggle('kb', kb);
+    $('tabMoa').setAttribute('aria-selected', !kb); $('tabKb').setAttribute('aria-selected', kb);
+    $('paneMoa').hidden = kb; $('paneKb').hidden = !kb; $('headMoa').hidden = kb; $('headKb').hidden = !kb;
+    $('castMoa').style.visibility = kb ? 'hidden' : '';
+    document.title = kb ? '살아있는 업무사전 성과' : '모아주임 성과';
+    if (push) { try { history.replaceState(null, '', kb ? '#kb' : location.pathname + location.search); } catch (e) {} }
+    if (kb && !loaded) load();
+  }
+  $('tabMoa').onclick = () => setTab('moa', true);
+  $('tabKb').onclick = () => setTab('kb', true);
+  document.querySelector('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const kb = $('tabKb').getAttribute('aria-selected') === 'true'; setTab(kb ? 'moa' : 'kb', true); (kb ? $('tabMoa') : $('tabKb')).focus();
+  });
+
+  function rows(el, list, max, right) {
+    $(el).innerHTML = list.map(x => `<div class="ft wide" style="--c:${x.c || '#0055B8'}"><span class="t" title="${A.esc(x.t)}">${A.esc(x.t)}</span><span class="tr"><i style="width:${Math.max(2, x.n / max * 100)}%"></i></span><span class="n">${right ? right(x) : fmt(x.n)}</span></div>`).join('');
+  }
+
+  async function load() {
+    loaded = true;
+    let s;
+    try { s = await A.rpc('kb_public_stats', {}); }
+    catch (e) {
+      loaded = false; $('kbErr').hidden = false;
+      $('kbErr').textContent = A.noFn(e) ? '아직 숫자를 모으기 전이에요. (저장소에 supabase/kb_feedback.sql을 실행하면 켜져요)' : '업무사전 성과를 불러오지 못했어요. ' + (e.message || '');
+      $('kbPeriod').textContent = ''; loadMeta(); return;
+    }
+    $('kbErr').hidden = true;
+    const v = s.visits || {}, f = s.feedback || {};
+    $('kbPeriod').textContent = `${ymdDot(s.since)}부터 자동 집계 · 마지막 갱신 ${new Date(s.updated).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`;
+    $('bVisits').textContent = fmt(v.total); $('bVisitsD').textContent = `오늘 ${fmt(v.today)}회 · 하루에 한 브라우저를 한 번만 세요`;
+    $('bFb').textContent = fmt(f.total); $('bFbD').textContent = `틀린 곳 ${fmt(f.fix)}건 · 새 내용 요청 ${fmt(f.request)}건`;
+    $('bDone').textContent = fmt(f.done);
+    $('bDoneD').textContent = `새 의견 ${fmt(f.new)} · 확인 중 ${fmt(f.doing)} · 반영 안 함 ${fmt(f.skip)}` + (f.avg_days != null ? ` · 처리까지 평균 ${f.avg_days}일` : '');
+    // 날짜별 방문
+    const days = Object.entries(v.daily || {}).sort().slice(-14);
+    if (!days.length) $('bDaily').innerHTML = empty('아직 방문 기록이 없어요.');
+    else { const mx = Math.max(...days.map(d => d[1]), 1);
+      $('bDaily').innerHTML = '<div class="bars">' + days.map(([d, n]) => `<div class="bar"><i style="height:${Math.max(2, n / mx * 100)}%"><b>${fmt(n)}</b></i><span>${+d.slice(5, 7)}/${+d.slice(8)}</span></div>`).join('') + '</div>'; }
+    // 많이 본 카드 · 의견 많은 카드
+    const top = (s.top_cards || []).slice(0, 10).map(x => ({ t: x.card, n: x.n }));
+    if (top.length) rows('bTop', top, Math.max(1, ...top.map(x => x.n))); else $('bTop').innerHTML = empty('아직 기록이 없어요.');
+    const tf = (s.top_feedback || []).map(x => ({ t: x.card, n: x.n, done: x.done, c: '#9E1C84' }));
+    if (tf.length) rows('bTopFb', tf, Math.max(1, ...tf.map(x => x.n)), x => `${fmt(x.n)} (${fmt(x.done)})`); else $('bTopFb').innerHTML = empty('아직 받은 의견이 없어요.');
+    // 이렇게 고쳤어요
+    const fx = s.fixed || [];
+    $('bFixed').innerHTML = fx.length ? '<ul class="fixlist">' + fx.map(x => `<li><time>${md(x.at)}</time><div><b>${A.esc(x.card || (x.kind === 'request' ? '새 카드 요청' : '사이트 전체'))}</b><span>${A.esc(x.note || (x.kind === 'request' ? '요청한 내용을 카드에 담았어요.' : '의견을 확인해 카드를 고쳤어요.'))}</span></div></li>`).join('') + '</ul>' : empty('아직 반영한 의견이 없어요. 카드 아래 “틀린 곳이 있나요? 알려주기”로 받은 의견을 확인해 고치면 여기에 쌓여요.');
+    // 월별 의견
+    const months = Object.entries(f.monthly || {}).sort().slice(-12);
+    if (!months.length) $('bMonthly').innerHTML = empty('아직 받은 의견이 없어요.');
+    else { const mx = Math.max(...months.map(([, m]) => m.in || 0), 1);
+      $('bMonthly').innerHTML = '<div class="bars">' + months.map(([ym, m]) => `<div class="bar"><i style="height:${Math.max(2, (m.in || 0) / mx * 100)}%"><b>${fmt(m.in)}건</b></i><span>${+ym.slice(5)}월 (${fmt(m.done)})</span></div>`).join('') + '</div>'; }
+    $('bBasis').innerHTML = `
+      · <b>방문</b>: 공개 사이트(${KB_SITE.replace('https://', '')})를 그날 처음 연 브라우저 수예요. 같은 사람이 PC와 휴대폰으로 열면 2회로 세요.<br>
+      · <b>많이 본 카드</b>: 카드를 펼친 수예요. 브라우저마다 같은 카드는 하루 한 번만 세요.<br>
+      · <b>받은 의견</b>: 카드 아래 “틀린 곳이 있나요? 알려주기”와 “지식 요청”으로 들어온 글이에요. 보낸 사람의 이름·기기 정보는 저장하지 않아요.<br>
+      · <b>반영한 의견</b>: 담당자가 법령·조례 원문이나 담당부서에 확인해 카드를 고친 의견이에요. 확인 결과 카드가 맞았던 의견은 ‘반영 안 함’으로 세요.<br>
+      · <b>정확성 관리</b> 숫자는 지금 공개된 업무사전에서 바로 읽어 와요.`;
+    loadMeta();
+  }
+
+  // 정확성 숫자는 공개된 업무사전 페이지(같은 github.io 주소)에서 읽는다
+  let metaDone = false;
+  async function loadMeta() {
+    if (metaDone) return; metaDone = true;
+    try {
+      const html = await (await fetch(KB_SITE + 'index.html', { cache: 'no-cache' })).text();
+      const line = name => { const k = 'const ' + name + ' = ', i = html.indexOf(k); if (i < 0) return null; const j = html.indexOf('\n', i); return JSON.parse(html.slice(i + k.length, j).trim().replace(/;$/, '')); };
+      const data = line('DATA'), watch = line('LAW_WATCH') || [], checked = line('LAW_CHECKED');
+      if (!Array.isArray(data) || !data.length) throw 0;
+      const pm = html.match(/const PRAC_RE\s*=\s*\/(.+?)\/;/), prac = pm ? new RegExp(pm[1]) : null;
+      let law = 0, pr = 0, chk = 0;
+      data.forEach(d => { if (!(d.asof && d.asof.ok)) chk++; else if (prac && prac.test((d.basis || '') + ' ' + ((d.asof && d.asof.date) || ''))) pr++; else law++; });
+      $('bCards').textContent = fmt(data.length);
+      $('bCardsD').textContent = `마지막 법령·조례 점검 ${ymdDot(checked)}`;
+      const list = [{ t: '근거 확인 (원문과 대조)', n: law, c: '#106A3A' }, { t: '확인 필요 (담당부서 확인 대기)', n: chk, c: '#B45309' }, { t: '관례·노하우 (참고용)', n: pr, c: '#64748B' }];
+      rows('bMeta', list, data.length, x => fmt(x.n) + '장');
+      $('bMetaSub').innerHTML = `법령·조례 <b>${fmt(watch.length)}건</b>의 개정을 매주 월요일 점검해요. 마지막 점검 <b>${ymdDot(checked)}</b>`;
+    } catch (e) {
+      $('bMeta').innerHTML = empty('업무사전에서 카드 숫자를 읽어 오지 못했어요.');
+    }
+  }
+
+  if (/^#kb\b/.test(location.hash)) setTab('kb', false);
 })();
 </script>
 </body>
