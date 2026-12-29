@@ -380,7 +380,7 @@ begin
 
   -- 명단 밖 새 사람
   if n is null then
-    if (select count(*) from extras where event_id = e.id and created_at > now() - interval '1 minute') >= 60 then
+    if (select count(*) from extras where event_id = e.id and created_at > now() - interval '1 minute') >= 400 then   -- 큰 행사(1,000명, QR 여러 곳)도 입장 때 막히지 않게
       return jsonb_build_object('status', 'error', 'message', '지금 제출이 몰리고 있어요. 잠시 뒤 다시 해 주세요');
     end if;
     if (select count(*) from extras where event_id = e.id) >= 3000 then
