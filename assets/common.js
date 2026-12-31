@@ -111,16 +111,22 @@
   class RpcError extends Error {}
   // 저장소에 아직 그 함수가 없을 때(업데이트 SQL을 아직 안 돌림) — 예전 함수로 대신하기 위해
   const noFn = e => !!e && (e.status === 404 || e.code === 'PGRST202' || /Could not find the function|does not exist/i.test(e.message || ''));
+  const RPC_TIMEOUT = 15000;
   async function rpc(fn, args) {
     if (!CFG.supabaseUrl || !CFG.supabaseKey) throw new RpcError('저장소(Supabase) 설정이 아직 없습니다. config.js를 확인해 주세요.');
     const key = CFG.supabaseKey;
     const headers = { 'Content-Type': 'application/json', apikey: key };
     if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key;  // 예전 anon 키(JWT)는 둘 다 보냄
-    let res;
+    // 응답이 끝없이 안 오면(행사장 통신이 막혔을 때) 15초 뒤 끊고 오류로 돌려준다.
+    // 전에는 기다리기만 해서 강의실 화면이 그대로 멈춰 있었다(2026. 12. 31.)
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), RPC_TIMEOUT) : 0;
+    let res, text;
     try {
-      res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
-    } catch (e) { throw new RpcError('인터넷 연결을 확인해 주세요.'); }
-    const text = await res.text();
+      res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}), signal: ctl ? ctl.signal : undefined });
+      text = await res.text();
+    } catch (e) { throw new RpcError(e && e.name === 'AbortError' ? '응답이 늦어요. 잠시 뒤 다시 해 주세요.' : '인터넷 연결을 확인해 주세요.'); }
+    finally { clearTimeout(timer); }
     let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
     if (!res.ok) { const er = new RpcError((data && data.message) || ('저장소 오류 (' + res.status + ')')); er.status = res.status; er.code = data && data.code; throw er; }
     return data;
