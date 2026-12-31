@@ -574,6 +574,12 @@
   function arriveNext() {
     if (!queue.length) { running = false; return; }
     running = true;
+    // 한꺼번에 몰려 줄이 길어지면(1분에 수백 명) 한 명씩 보여 주다가 화면이 몇 분씩 뒤처진다.
+    // 줄이 40명을 넘으면 앞사람들은 바로 채우고, 마지막 10명만 하나씩 보여 준다(2026. 12. 31.)
+    if (queue.length > 40) {
+      displayed.push(...queue.splice(0, queue.length - 10));
+      msDone = msReached(); buildBoard(); setCount(displayed.length, false);
+    }
     const no = queue.shift(), p = byNo.get(no), i = displayed.length;
     displayed.push(no);
     if (i >= slots.length || totalSlots() > slots.length) { buildBoard(); }
@@ -611,7 +617,7 @@
           if (MOT().parade) castFinale($('board'), m / 100);
         }, 1400);
       }
-      setTimeout(arriveNext, queue.length > 3 ? 450 : 1300);
+      setTimeout(arriveNext, queue.length > 12 ? 160 : queue.length > 3 ? 450 : 1300);
     };
     if (impl.arrive && !matchMedia('(prefers-reduced-motion: reduce)').matches) impl.arrive(s, $('board'), finish); else finish();
   }
